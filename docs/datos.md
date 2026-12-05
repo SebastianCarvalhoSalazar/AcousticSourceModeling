@@ -1,0 +1,24 @@
+# Procedencia de los datos
+
+| Archivo | Qué es | Origen | Uso en el paquete |
+|---|---|---|---|
+| `legacy/validacion_ver10_2020/ZE_Aire_Libre_5gr.txt` | Impedancia del Dayton PC68-4 al aire libre: f [Hz], \|Z\| [Ω], fase [°]; 65 534 puntos, 0,336 Hz – 22,05 kHz | Medición REW del proyecto (2020), carpeta Ver.10 de Drive | `data.loaders.pc68_free_air()`; ajuste del LR2 |
+| `legacy/validacion_ver10_2020/ZE_Tubo_20.6CM.txt` | Ídem, con tubo en la cara delantera: sellado, acoplado solo al diafragma, longitud 20,6–20,7 cm (según el autor de la medición), radio 32,5 mm (según `Matriz_Total.m`) | Ídem | `pc68_tube_206()`; retención (holdout) |
+| `legacy/validacion_ver10_2020/PC68-4_dats.txt` | Curva de impedancia del datasheet del PC68-4, digitalizada | Ídem | Aún no se usa |
+| `legacy/validacion_ver10_2020/source_data.mat`, `measured_data.mat` | Tubo de 1,03 m: fuente (Ps, Zs) y autoespectros en boca y en campo lejano, 1×3200 | Datos del curso, Ver.10 de Drive | Pendiente (plan 4d) |
+| `tests/golden/legacy_srcmodeling_peerless_l000.csv`, `..._l207.csv` | Salidas de `SrcModeling.m` (Octave 8.4) con los valores del Peerless de `Main.m`, Vg = 2,83 V, una de cada 7 frecuencias entre 22 Hz y 22 627 Hz | Generadas en 2026 a partir del código legacy (comando en el encabezado de cada CSV) | `tests/test_legacy_golden.py` |
+
+Para las mediciones REW no hay registro de:
+
+- **Temperatura**: se supone 24,6 °C, el valor de `Matriz_Total.m`.
+- **Nivel de excitación.**
+- **Material del tubo y transición entre el diafragma y el tubo.**
+
+Ver los bloqueos B1 y B5 en [`auditoria.md`](auditoria.md).
+
+El **PC68-4 es el altavoz de referencia** del proyecto desde diciembre de 2026, por decisión del autor, porque es el único con mediciones.
+
+Parámetros TS usados:
+
+- **PC68-4 (REW, masa añadida de 5 g)**, de `Matriz_Total.m`: Re = 4,73 Ω medido (el script usa 3,8), Le = 0,304 mH, Mms = 2,16 g, Cms = 0,873 mm/N, Rms = 0,550 N·s/m, Bl = 2,579 T·m, Sd = 21,2 cm². Las variantes con masas de 1, 2 y 3 g están comentadas en el mismo archivo.
+- **Peerless TA6FD00-04 (datasheet de Tymphany)**: Re = 3,4 Ω, Le = 0,02 mH, Bl = 1,93 T·m, Mms = 1,43 g (`Main.m` usa 1,4 g), Cms = 907,7 µm/N, Sd = 15,2 cm², fs = 140 Hz ±15 %, 83,9 ±1 dB, Xmax = 1,0 mm. El datasheet no da Rms con ese nombre; se usa 0,4282 N·s/m del código de 2020.

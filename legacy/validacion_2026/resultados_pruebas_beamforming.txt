@@ -1,0 +1,12 @@
+f= 250 Hz d=0.0215 m (kd=0.10): cond(H)= 6.92e+15 |Q|/|Q_DS| esfuerzo=+243.0 dB | contraste PM= 14.4 dB (DS=  0.6 dB) | error rel=0.295 | pico en 115.0 deg | Tikhonov(1e-3): contraste=  3.7 dB esfuerzo=  +1.8 dB
+f= 250 Hz d=0.0890 m (kd=0.41): cond(H)= 1.78e+14 |Q|/|Q_DS| esfuerzo=+232.8 dB | contraste PM= 19.6 dB (DS=  5.0 dB) | error rel=0.122 | pico en 115.0 deg | Tikhonov(1e-3): contraste=  8.2 dB esfuerzo=  +2.6 dB
+f= 500 Hz d=0.0215 m (kd=0.20): cond(H)= 2.96e+15 |Q|/|Q_DS| esfuerzo=+251.1 dB | contraste PM= 17.0 dB (DS=  2.2 dB) | error rel=0.190 | pico en 115.0 deg | Tikhonov(1e-3): contraste=  6.2 dB esfuerzo=  +5.9 dB
+f= 500 Hz d=0.0890 m (kd=0.82): cond(H)= 9.42e+09 |Q|/|Q_DS| esfuerzo=+170.0 dB | contraste PM= 20.2 dB (DS=  9.6 dB) | error rel=0.113 | pico en 115.0 deg | Tikhonov(1e-3): contraste= 12.1 dB esfuerzo=  +6.0 dB
+f=1000 Hz d=0.0215 m (kd=0.39): cond(H)= 6.44e+14 |Q|/|Q_DS| esfuerzo=+243.2 dB | contraste PM= 19.8 dB (DS=  5.0 dB) | error rel=0.119 | pico en 115.0 deg | Tikhonov(1e-3): contraste=  8.2 dB esfuerzo=  +2.7 dB
+f=1000 Hz d=0.0890 m (kd=1.63): cond(H)= 1.25e+05 |Q|/|Q_DS| esfuerzo= +79.0 dB | contraste PM= 21.8 dB (DS= 13.5 dB) | error rel=0.090 | pico en 115.0 deg | Tikhonov(1e-3): contraste= 17.6 dB esfuerzo=  +2.8 dB
+f=2000 Hz d=0.0215 m (kd=0.79): cond(H)= 1.74e+10 |Q|/|Q_DS| esfuerzo=+177.4 dB | contraste PM= 20.4 dB (DS=  9.8 dB) | error rel=0.108 | pico en 115.0 deg | Tikhonov(1e-3): contraste= 12.1 dB esfuerzo=  +7.3 dB
+f=2000 Hz d=0.0890 m (kd=3.26): cond(H)= 2.68e+00 |Q|/|Q_DS| esfuerzo=  -2.0 dB | contraste PM= 27.0 dB (DS= 13.1 dB) | error rel=0.060 | pico en 115.0 deg | Tikhonov(1e-3): contraste= 27.0 dB esfuerzo=  -2.0 dB
+f=4000 Hz d=0.0215 m (kd=1.58): cond(H)= 2.27e+05 |Q|/|Q_DS| esfuerzo= +85.1 dB | contraste PM= 22.0 dB (DS= 15.4 dB) | error rel=0.087 | pico en 115.0 deg | Tikhonov(1e-3): contraste= 17.5 dB esfuerzo=  +4.1 dB
+f=4000 Hz d=0.0890 m (kd=6.52): cond(H)= 3.78e+00 |Q|/|Q_DS| esfuerzo=  -7.5 dB | contraste PM= 10.7 dB (DS=  7.1 dB) | error rel=0.500 | pico en 120.0 deg | Tikhonov(1e-3): contraste= 10.7 dB esfuerzo=  -7.5 dB
+Factor entre H (Green sin j*w*rho) y campo Pt (con j*w*rho*q): |j*w*rho| a 1 kHz = 7603 (77.6 dB)
+SPL mostrado = 20log10(|Pt|/p_ref) con p_ref=p0=1.21 (densidad); con p_ref=20e-6 el desplazamiento seria +95.6 dB
