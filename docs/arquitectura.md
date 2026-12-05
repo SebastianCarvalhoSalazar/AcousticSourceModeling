@@ -1,0 +1,67 @@
+# Arquitectura y plan de trabajo (etapa 3)
+
+## 1. ¿Arquitectura hexagonal?
+
+**No se adopta.** La arquitectura hexagonal (puertos y adaptadores) aísla el dominio de infraestructura intercambiable: bases de datos, APIs, colas o interfaces de usuario. Este proyecto es una biblioteca de cálculo científico:
+
+- No tiene persistencia, ni servicios externos, ni más de una interfaz de entrada.
+- La única infraestructura es la lectura de archivos de medición.
+- Lo que sí varía son los **modelos físicos**: bobina, tubo y terminación.
+
+Un núcleo con puertos y adaptadores agregaría capas de indirección sin aislar nada que vaya a cambiar. Se elige una **arquitectura en capas** con dependencias en un solo sentido, y **protocolos** (`typing.Protocol`) en los puntos donde hay modelos físicos alternativos:
+
+```
+physics      aire, radiación, directividad          (no depende de nada del paquete)
+   ↑
+models       dos puertos ABCD, transductor, tubo, sistema completo
+   ↑
+simulation   Monte Carlo (arreglos: etapa 5)
+validation   métricas, ajuste de parámetros
+data         cargadores de mediciones (solo E/S)
+visualization  gráficas (matplotlib opcional)
+experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paquete)
+```
+
+## 2. Principios aplicados
+
+- **Responsabilidad única.** Cada elemento físico es una clase o función con una sola ecuación de referencia, y su docstring cita la fuente.
+- **Abierto/cerrado e inversión de dependencias.** `LoudspeakerSystem` recibe objetos que cumplen `VoiceCoilModel`, `RadiationModel` o `Waveguide`. Agregar un modelo, por ejemplo de bobina, no modifica el sistema.
+- **Inmutabilidad.** Las dataclasses son `frozen`. Monte Carlo produce copias con `TSParameters.scaled`.
+- **Tipado.** `numpy.typing` en las firmas y validación de dominio en `__post_init__` (valores positivos).
+- **Modo legacy explícito.** `legacy_system()`, `legacy_srcmodeling()` y `UnflangedLowKa.legacy()` reproducen 2020 sin contaminar los modelos físicos.
+
+## 3. Reproducibilidad y calidad
+
+- `pyproject.toml`: dependencias mínimas `numpy` y `scipy`; `matplotlib` y `pytest` como extras.
+- `pytest`: 46 pruebas, en 6 grupos:
+  - unitarias por elemento;
+  - límites físicos;
+  - reproducción del legacy contra salidas de Octave;
+  - balance de potencia de integración;
+  - recuperación de parámetros sintéticos;
+  - mediciones, con la marca `measurement`.
+- CI: GitHub Actions (`.github/workflows/tests.yml`) con Python 3.10, 3.12 y 3.13. Se verificó localmente una instalación limpia con Python 3.11.
+- Aleatoriedad: siempre con un `numpy.random.Generator` explícito.
+- Resultados: `experiments/validacion_pc68.py` regenera `docs/resultados/validacion_pc68.json` y las figuras. Los números citados en `docs/auditoria.md` salen de ese archivo.
+
+## 4. Plan de trabajo
+
+| # | Tarea | Estado | Depende de | Criterio de aceptación | Riesgos y bloqueos |
+|---|---|---|---|---|---|
+| 1 | Archivar el legacy y abrir el PR | ✅ Hecho (PR #1) | — | Legacy intacto, sin el PDF, con cita y DOI | — |
+| 2 | Auditoría científica | ✅ Hecho | 1 | Cada ecuación con su referencia, el código de 2020, el código Python y su estado (`auditoria.md` §2) | B1–B6 abiertos |
+| 3 | Paquete en capas y CI | ✅ Hecho | 2 | `pip install -e .[dev]` y `pytest` en verde | — |
+| 4a | Núcleo físico y modo legacy | ✅ Hecho | 3 | Golden de Octave reproducido con error < 1e-12; límites físicos verificados | — |
+| 4b | Bobina LR2 | ✅ Hecho (PC68-4) | 4a | Mejora fuera de muestra: 2–20 kHz, de 4,83 a 1,12 Ω; tubo > 1 kHz, de 13,3 a 0,43 Ω | B4: falta medición del Peerless |
+| 4c | Tubo con pérdidas (Zwikker–Kosten) | ✅ Implementado; ⚠️ validación parcial | 4a | Límites de Poiseuille y Kirchhoff; resonancia del tubo a +0,7 % | B1: la carga en fs y la amplitud no concuerdan |
+| 4d | Tubo de 1,03 m (`source_data.mat`, `measured_data.mat`) | Pendiente | 4c | Error en la boca menor que el de 2020 (4,4 dB) | Los datos son autoespectros (sin fase); hay que confirmar su formato |
+| 5a | Arreglo lineal con fuentes TS reales | Pendiente | 4a | Campo de N fuentes que coincide con N monopolos para ka → 0; DI con integración esférica | Distancia de campo lejano (E13) |
+| 5b | Monte Carlo de contraste y error de reproducción | Pendiente | 5a | Semilla fija; intervalos de confianza; barrido de σ_Bl | B2 |
+| 5c | Optimización robusta en AcousticBeamforming | Pendiente | 5b | Tikhonov y métodos robustos con esfuerzo acotado; comparación con pinv | Contrato de interfaz entre repositorios |
+| 6 | Documentación sincronizada de ambos repositorios | En curso | todas | README, física, datos e integración en ambos | — |
+
+## 5. Contrato previsto con AcousticBeamforming (etapa 5)
+
+Por ahora los repositorios se mantienen independientes. El contrato mínimo es un arreglo complejo de **velocidad volumétrica por fuente y frecuencia** (m³/s RMS, convención e^{jωt}), generado por este paquete para una tensión de entrada dada, junto con el radio de cada fuente (para su directividad de pistón).
+
+AcousticBeamforming lo consume como fuerza de fuente en lugar de un monopolo de amplitud unitaria. El formato de intercambio (`.npz` con `f`, `U[n_fuentes, n_f]`, `radius`, `metadata`) se documentará en ambos repositorios.
