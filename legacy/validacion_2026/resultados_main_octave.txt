@@ -1,0 +1,11 @@
+# Salida de ejecutar_main_octave.m (GNU Octave 8.4.0, 2026-12-05). Valores aleatorios: randn sin semilla.
+Elapsed time is 1526.09 seconds.
+ESTADO=OK  TIEMPO=1526 s
+RMSE respuesta en frecuencia (eje, 1 m) vs referencia, 100 Hz-20 kHz [dB]:
+  Iguales  0.000 0.000 0.000 0.000 
+  Todos    0.859 3.947 2.135 0.719 
+  Bl       1.903 2.636 1.626 2.306 
+  Re       0.039 0.041 0.067 0.039 
+  Mms      0.315 0.271 0.735 0.201 
+  Cmc      0.004 0.006 0.004 0.003 
+  Rmc      0.007 0.002 0.005 0.007 
