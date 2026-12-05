@@ -20,7 +20,9 @@ import numpy as np
 
 from ..models.transducer import TSParameters
 
-# Atribuidos a Laurin y Reichard (AES Conv. 125, 2008) por la presentación de la tesis.
+# Atribuidos por la presentación de la tesis a S. Laurin y K. Reichard, "Determining Manufacture
+# Variation in Loudspeakers Through Measurement of Thiele/Small Parameters", AES Conv. 125,
+# paper 7590 (2008), https://www.aes.org/e-lib/browse.cfm?elib=14741.
 # NO verificados contra el paper (texto de pago). Usar solo para reproducir la tesis.
 LEGACY_SIGMA_REL: Mapping[str, float] = {
     "bl": 0.306, "re": 0.0073, "mms": 0.0512, "cms": 0.0757, "rms": 0.0747,

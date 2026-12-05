@@ -38,7 +38,7 @@ Key results so far:
 
 - **Traceability**: the legacy mode reproduces the 2020 MATLAB model to a relative error of about 1e-15 (`tests/test_legacy_golden.py`).
 - **Voice-coil losses (LR2)**: they cut the high-frequency impedance error of the 2020 model from 12.8 Ω to 0.43 Ω. This was measured on data not used for fitting.
-- **Thermoviscous tube model (Zwikker–Kosten)**: it predicts the measured quarter-wave tube resonance within 0.7 %. An open discrepancy in low-frequency loading is documented as blocker B1.
+- **Thermoviscous tube model (Zwikker–Kosten)**: it predicts the measured quarter-wave tube resonance within 0.3–0.7 % (tube length 20.6–20.7 cm). An open discrepancy in low-frequency loading is documented as blocker B1.
 
 Documentation (in Spanish):
 

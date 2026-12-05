@@ -52,10 +52,10 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 | 2 | Auditoría científica | ✅ Hecho | 1 | Cada ecuación con su referencia, el código de 2020, el código Python y su estado (`auditoria.md` §2) | B1–B6 abiertos |
 | 3 | Paquete en capas y CI | ✅ Hecho | 2 | `pip install -e .[dev]` y `pytest` en verde | — |
 | 4a | Núcleo físico y modo legacy | ✅ Hecho | 3 | Golden de Octave reproducido con error < 1e-12; límites físicos verificados | — |
-| 4b | Bobina LR2 | ✅ Hecho (PC68-4) | 4a | Mejora fuera de muestra: 2–20 kHz, de 4,83 a 1,12 Ω; tubo > 1 kHz, de 13,3 a 0,43 Ω | B4: falta medición del Peerless |
-| 4c | Tubo con pérdidas (Zwikker–Kosten) | ✅ Implementado; ⚠️ validación parcial | 4a | Límites de Poiseuille y Kirchhoff; resonancia del tubo a +0,7 % | B1: la carga en fs y la amplitud no concuerdan |
+| 4b | Bobina LR2 | ✅ Hecho (PC68-4) | 4a | Mejora fuera de muestra: 2–20 kHz, de 4,83 a 1,12 Ω; tubo > 1 kHz, de 13,3 a 0,43 Ω | Peerless sin medición: se usa el PC68-4 como referencia (decisión del autor) |
+| 4c | Tubo con pérdidas (Zwikker–Kosten) | ✅ Implementado; ⚠️ validación parcial | 4a | Límites de Poiseuille y Kirchhoff; resonancia del tubo a +0,3–0,7 % | B1: la carga en fs y la amplitud no concuerdan |
 | 4d | Tubo de 1,03 m (`source_data.mat`, `measured_data.mat`) | Pendiente | 4c | Error en la boca menor que el de 2020 (4,4 dB) | Los datos son autoespectros (sin fase); hay que confirmar su formato |
-| 5a | Arreglo lineal con fuentes TS reales | Pendiente | 4a | Campo de N fuentes que coincide con N monopolos para ka → 0; DI con integración esférica | Distancia de campo lejano (E13) |
+| 5a | Arreglo lineal con fuentes TS reales (PC68-4 con LR2 ajustado) | Pendiente | 4a, 4b | Campo de N fuentes que coincide con N monopolos para ka → 0; DI con integración esférica | Distancia de campo lejano (E13) |
 | 5b | Monte Carlo de contraste y error de reproducción | Pendiente | 5a | Semilla fija; intervalos de confianza; barrido de σ_Bl | B2 |
 | 5c | Optimización robusta en AcousticBeamforming | Pendiente | 5b | Tikhonov y métodos robustos con esfuerzo acotado; comparación con pinv | Contrato de interfaz entre repositorios |
 | 6 | Documentación sincronizada de ambos repositorios | En curso | todas | README, física, datos e integración en ambos | — |

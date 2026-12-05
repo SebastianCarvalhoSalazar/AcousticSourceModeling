@@ -3,7 +3,7 @@
 | Archivo | Qué es | Origen | Uso en el paquete |
 |---|---|---|---|
 | `legacy/validacion_ver10_2020/ZE_Aire_Libre_5gr.txt` | Impedancia del Dayton PC68-4 al aire libre: f [Hz], \|Z\| [Ω], fase [°]; 65 534 puntos, 0,336 Hz – 22,05 kHz | Medición REW del proyecto (2020), carpeta Ver.10 de Drive | `data.loaders.pc68_free_air()`; ajuste del LR2 |
-| `legacy/validacion_ver10_2020/ZE_Tubo_20.6CM.txt` | Ídem, con tubo de 20,6 cm (radio 32,5 mm según `Matriz_Total.m`) en la cara delantera | Ídem | `pc68_tube_206()`; retención (holdout) |
+| `legacy/validacion_ver10_2020/ZE_Tubo_20.6CM.txt` | Ídem, con tubo en la cara delantera: sellado, acoplado solo al diafragma, longitud 20,6–20,7 cm (según el autor de la medición), radio 32,5 mm (según `Matriz_Total.m`) | Ídem | `pc68_tube_206()`; retención (holdout) |
 | `legacy/validacion_ver10_2020/PC68-4_dats.txt` | Curva de impedancia del datasheet del PC68-4, digitalizada | Ídem | Aún no se usa |
 | `legacy/validacion_ver10_2020/source_data.mat`, `measured_data.mat` | Tubo de 1,03 m: fuente (Ps, Zs) y autoespectros en boca y en campo lejano, 1×3200 | Datos del curso, Ver.10 de Drive | Pendiente (plan 4d) |
 | `tests/golden/legacy_srcmodeling_peerless_l000.csv`, `..._l207.csv` | Salidas de `SrcModeling.m` (Octave 8.4) con los valores del Peerless de `Main.m`, Vg = 2,83 V, una de cada 7 frecuencias entre 22 Hz y 22 627 Hz | Generadas en 2026 a partir del código legacy (comando en el encabezado de cada CSV) | `tests/test_legacy_golden.py` |
@@ -12,9 +12,11 @@ Para las mediciones REW no hay registro de:
 
 - **Temperatura**: se supone 24,6 °C, el valor de `Matriz_Total.m`.
 - **Nivel de excitación.**
-- **Montaje del tubo.**
+- **Material del tubo y transición entre el diafragma y el tubo.**
 
 Ver los bloqueos B1 y B5 en [`auditoria.md`](auditoria.md).
+
+El **PC68-4 es el altavoz de referencia** del proyecto desde diciembre de 2026, por decisión del autor, porque es el único con mediciones.
 
 Parámetros TS usados:
 

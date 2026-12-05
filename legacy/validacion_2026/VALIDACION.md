@@ -114,6 +114,6 @@ RMSE de la respuesta en frecuencia en eje a 1 m, entre 100 Hz y 20 kHz, frente a
 - L. Beranek y T. Mellow, *Acoustics: Sound Fields and Transducers*, Academic Press, 2012.
 - L. Kinsler et al., *Fundamentals of Acoustics*, 4.ª ed., Wiley, 2000.
 - W. M. Leach Jr., "Loudspeaker Voice-Coil Inductance Losses: Circuit Models, Parameter Estimation, and Effect on Frequency Response", *J. Audio Eng. Soc.*, vol. 50, n.º 6, pp. 442–450, 2002. https://www.aes.org/e-lib/browse.cfm?elib=11074
-- "Determining Manufacture Variation in Loudspeakers Through Measurement of Thiele/Small Parameters", AES Convention 125, 2008 (citado como Laurin y Reichard). https://www.aes.org/e-lib/browse.cfm?elib=14741
+- S. Laurin y K. Reichard, "Determining Manufacture Variation in Loudspeakers Through Measurement of Thiele/Small Parameters", 125.ª Convención de la AES, San Francisco, octubre de 2008, paper 7590 (el programa de la convención lo lista como 7589). https://www.aes.org/e-lib/browse.cfm?elib=14741
 - Datasheet Peerless TA6FD00-04 (Tymphany).
 - Datasheet Dayton Audio PC68-4.

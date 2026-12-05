@@ -25,7 +25,7 @@ Convención: e^{jωt}; fasores RMS (Vg = 2,83 V).
 | E9 | Campo lejano | p = jωρ0U·e^{−jkr}/(2πr)·D(θ) | Beranek & Mellow, ec. 13.101–13.102 | `PZAM_1m` | `Response.p_axis` | Correcto en el eje (T2). Inconsistente con E8 de 2020 (semiespacio con terminación sin pestaña: diferencia de 6 dB en el modelo radiante) |
 | E10 | Directividad | Q = 4π / ∫ D² dΩ (peso sinθ) | definición; Beranek & Mellow cap. 13 | promedio plano | `directivity_factor` | **Error en 2020**: −3 dB a baja frecuencia (§3.1) |
 | E11 | Potencia | W = Re{p·U*} | definición | `p·U` sin conjugado | `Response.acoustic_power` | Corregido |
-| E12 | Variabilidad | X·(1 + σ_rel·ε), ε ~ N(0,1) | Laurin y Reichard (2008), no verificado | `TSD.m`, sin semilla | `simulation.montecarlo` | σ_Bl no verificable (§3.6). Semilla añadida |
+| E12 | Variabilidad | X·(1 + σ_rel·ε), ε ~ N(0,1) | Laurin y Reichard, AES Conv. 125, paper 7590 (2008); σ no verificados (§6) | `TSD.m`, sin semilla | `simulation.montecarlo` | σ_Bl no verificable (§3.6). Semilla añadida |
 | E13 | Distancia | r = 1 m para un arreglo de 0,89 m | criterio de Rayleigh L²/λ | `Main.m` | (etapa 5) | Campo cercano del arreglo (§3.5) |
 
 ## 3. Comparación MATLAB ↔ matemática ↔ Python
@@ -80,12 +80,23 @@ Se implementó el modelo de Zwikker–Kosten (Beranek & Mellow §4.22–4.23), v
 - **Tubo estrecho**: resistencia de Poiseuille 8μ/(πa⁴) y masa 4/3, con error < 0,1 %.
 - **Tubo ancho**: atenuación de Kirchhoff, con error < 3 %.
 
-Contra la medición con tubo de 20,6 cm (aT = 32,5 mm; corte de onda plana en 3,12 kHz):
+Contra la medición con tubo (aT = 32,5 mm; corte de onda plana en 3,12 kHz). Según el autor de la medición (dic. 2026), el tubo **quedó sellado**, acoplado **solo al diafragma**, con una longitud de **20,6–20,7 cm**; se usa 20,65 cm:
 
-- **Concuerda**: la resonancia de cuarto de onda del tubo aparece en la medición en **405,8 Hz** y el modelo la predice en **408,8 Hz** (+0,7 %). Es una predicción independiente: el tubo no se ajustó.
-- **No concuerda en amplitud**: el pico de |Z_tubo| − |Z_libre| es de 2,19 Ω medido frente a 4,62 Ω del modelo.
-- **No concuerda en baja frecuencia**: el modelo baja fs a 107,4 Hz por la masa del tubo, pero la medición queda en 116,2 Hz (aire libre: 116,4 Hz). Por eso, entre 20 Hz y 1 kHz, el modelo con tubo (0,63 Ω) es peor que ignorar el tubo (0,38 Ω).
+- **Concuerda**: la resonancia de cuarto de onda del tubo aparece en la medición en **405,8 Hz** y el modelo la predice en **407,1–408,8 Hz** para l = 20,7–20,6 cm (+0,3 a +0,7 %). Es una predicción independiente: el tubo no se ajustó.
+- **No concuerda en amplitud**: el pico de |Z_tubo| − |Z_libre| es de 2,19 Ω medido frente a 4,64 Ω del modelo. Al modelo le falta amortiguamiento en la resonancia del tubo.
+- **No concuerda en baja frecuencia**: el modelo baja fs a 107,4 Hz (prácticamente igual para 20,6 y 20,7 cm) por la masa del tubo, pero la medición queda en 116,2 Hz (aire libre: 116,4 Hz). Por eso, entre 20 Hz y 1 kHz, el modelo con tubo (0,63 Ω) es peor que ignorar el tubo (0,38 Ω).
 - **Desplazamiento constante**: la medición con tubo está 0,48 Ω por debajo de la de aire libre entre 600 Hz y 20 kHz (mediana), donde el tubo no influye. Esto indica un cambio de Re entre mediciones (temperatura de la bobina, cableado), no un efecto acústico.
+
+**Análisis de hipótesis para la baja frecuencia** (`docs/resultados/validacion_pc68.json`, claves `H1_*` y `H0_*`). Se reajustaron Re, Cms y Rms sobre la medición con tubo, con Mms, Bl y la bobina fijos:
+
+| Hipótesis | Re [Ω] | Cambio de Cms | fs del modelo | Error 20 Hz–1 kHz |
+|---|---|---|---|---|
+| H1: el tubo carga al altavoz como predice el modelo y la suspensión estaba más rígida en esa sesión | 4,73 | **−12,4 %** | 114,6 Hz | 0,29 Ω |
+| H0: el tubo no carga al altavoz (solo cambia Re) | 4,70 | −0,3 % | 115,4 Hz | 0,36 Ω |
+
+Medición con tubo: fs = 116,2 Hz.
+
+Ninguna hipótesis reproduce la medición por completo. H1 ajusta un poco mejor, pero exige un cambio de compliancia de 12 % entre sesiones, que no se puede comprobar con estos datos. H0 contradice la física del tubo, cuya resonancia sí aparece en la medición. Con un acople sellado, la hipótesis de fuga queda descartada.
 
 Ver bloqueo B1.
 
@@ -93,15 +104,16 @@ Ver bloqueo B1.
 
 | ID | Bloqueo | Qué falta | Alternativas justificadas | Decisión provisional |
 |---|---|---|---|---|
-| B1 | La medición con tubo muestra la resonancia del tubo, pero no la carga de masa en fs, y la amplitud medida es la mitad de la predicha | Montaje real: cómo se acopló el tubo al altavoz (¿sellado?, ¿el tubo de 33 cm² rodea el marco o el diafragma de 21 cm²?), longitud exacta (20,6 o 20,7 cm), temperatura | (a) Acople con fuga: modelarlo como impedancia en paralelo y medir su valor. (b) Remedir con acople sellado. (c) Tratar la medición solo como validación de la resonancia del tubo | (c). **No** se ajusta un factor de acople, porque sería un parámetro fenomenológico sin respaldo |
-| B2 | σ_Bl = 30,6 % no verificable | Texto de Laurin y Reichard (2008) | (a) Obtener el paper. (b) Barrido de sensibilidad sobre σ_Bl (2–30 %). (c) Usar datos propios: las 4 mediciones REW con masa añadida (1, 2, 3 y 5 g) dan Bl de 2,377 a 2,579 T·m, pero eso mide la incertidumbre del método, no la variación entre unidades | (b) en la etapa 5. Los σ de la tesis se conservan solo en `LEGACY_SIGMA_REL` |
+| B1 | La medición con tubo muestra la resonancia del tubo (+0,3 a +0,7 %), pero no la carga de masa en fs, y la amplitud medida es la mitad de la predicha. Acople sellado, solo sobre el diafragma, l = 20,6–20,7 cm (confirmado por el autor): se descarta la fuga | Material y espesor de la pared del tubo; transición entre el diafragma (21 cm²) y el tubo (33 cm²); si ambas mediciones se hicieron en la misma sesión; temperatura | (a) Remedir en la misma sesión aire libre → tubo → aire libre, con masa añadida en ambas condiciones, para separar el cambio de Cms (H1) de un efecto del tubo. (b) Modelar las pérdidas que faltan (vibración de pared, transición de área) solo si se conoce el montaje. (c) Tratar la medición como validación de la frecuencia de resonancia del tubo | (c) mientras no haya nueva medición. **No** se ajustan factores de acople ni de amortiguamiento sin respaldo físico |
+| B2 | σ_Bl = 30,6 % no verificable | Texto completo de Laurin y Reichard (2008), ver §6 | (a) Obtener el paper. (b) Barrido de sensibilidad sobre σ_Bl (2–30 %). (c) Usar datos propios: las 4 mediciones REW con masa añadida (1, 2, 3 y 5 g) dan Bl de 2,377 a 2,579 T·m, pero eso mide la incertidumbre del método, no la variación entre unidades | (b) en la etapa 5. Los σ de la tesis se conservan solo en `LEGACY_SIGMA_REL` |
 | B3 | Terminación del tubo en la medición (con o sin pestaña) | Montaje | Ambas implementadas. La resonancia del tubo discrimina entre ellas: con pestaña el modelo da 397,7 Hz (−2,0 %) y sin pestaña 408,8 Hz (+0,7 %), frente a 405,8 Hz medidos (ka = 0,24) | Sin pestaña (`UnflangedLowKa`, δ = 0,6133) para el tubo, porque es la que la medición favorece; pantalla para el altavoz solo |
-| B4 | Peerless sin medición de impedancia | Medición REW del Peerless | (a) Medirlo. (b) Usar el PC68-4, que sí tiene mediciones, como altavoz de referencia de la integración | (b) para validar; Peerless con Le ideal y advertencia sobre alta frecuencia |
+| B4 | Peerless sin medición de impedancia | Medición REW del Peerless | (a) Medirlo. (b) Usar el PC68-4, que sí tiene mediciones, como altavoz de referencia de la integración | **Decidido por el autor (dic. 2026): (b).** El PC68-4 es el altavoz de referencia de la integración; el Peerless queda solo para reproducir la tesis |
 | B5 | Temperatura de las mediciones | Registro | 24,6 °C tomado de `Matriz_Total.m` | Supuesto documentado. c cambia 0,17 %/°C |
 | B6 | Excursión de 2,1 mm frente a Xmax = 1,0 mm (Peerless, 2,83 V) | — | Limitar la tensión, o declarar el rango de validez | `Response.excursion_peak` lo expone; la etapa 5 debe verificarlo |
 
 ## 6. Lo que no se pudo verificar
 
 - **Texto completo de la tesis**: el PDF no se incluye en el repositorio y supera el límite de descarga del conector. Referencia: DOI [10.13140/RG.2.2.25151.74407](https://doi.org/10.13140/RG.2.2.25151.74407).
-- **Laurin y Reichard (2008)**, **Leach (2002)** y **Stinson (1991)**: el texto completo no es accesible desde este entorno. El modelo LR2 y las pérdidas en tubo se basan solo en Beranek & Mellow (2012). Leach (2002) se cita como antecedente, pero sus ecuaciones no se usan.
+- **Laurin y Reichard (2008)**: S. Laurin y K. Reichard (Penn State University), "Determining Manufacture Variation in Loudspeakers Through Measurement of Thiele/Small Parameters", 125.ª Convención de la AES, San Francisco, 2–5 de octubre de 2008, paper 7590 según el registro del AES E-Library (elib 14741; el programa de la convención lo lista como 7589). El resumen del registro AES indica que midieron los parámetros TS de veinte altavoces nominalmente idénticos. No se pudo leer el texto completo (es de pago y el dominio de la AES no es accesible desde este entorno), así que la tabla de σ no está verificada. Enlace: https://www.aes.org/e-lib/browse.cfm?elib=14741
+- **Leach (2002)** y **Stinson (1991)**: el texto completo no es accesible desde este entorno. El modelo LR2 y las pérdidas en tubo se basan solo en Beranek & Mellow (2012). Leach (2002) se cita como antecedente, pero sus ecuaciones no se usan.
 - **Datasheet del Peerless**: no incluye Rms; se usa 0,4282 N·s/m del código de 2020.

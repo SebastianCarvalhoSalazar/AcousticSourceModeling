@@ -9,9 +9,11 @@ from __future__ import annotations
 import json
 import sys
 import warnings
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -33,7 +35,9 @@ REW_5G = TSParameters(re=3.8, bl=2.579, mms=2.16e-3, cms=0.873e-3, rms=0.550, sd
                       le=0.304e-3, name="PC68-4 Matriz_Total.m (REW, masa añadida 5 g)")
 PEERLESS = TSParameters(re=3.4, bl=1.93, mms=1.43e-3, cms=907.7e-6, rms=0.4282, sd=15.2e-4,
                         le=0.02e-3, name="Peerless TA6FD00-04 datasheet")
-TUBE_RADIUS, TUBE_AREA_CODE, TUBE_LENGTH = 0.0325, 0.0033, 0.206
+# Longitud: el autor de la medición indica 20,6–20,7 cm (dic. 2026); se usa el punto medio.
+TUBE_RADIUS, TUBE_AREA_CODE, TUBE_LENGTH = 0.0325, 0.0033, 0.2065
+TUBE_LENGTH_RANGE = (0.206, 0.207)
 
 
 def errs(f, z_model, z_meas):
@@ -42,14 +46,14 @@ def errs(f, z_model, z_meas):
             for lo, hi in BANDS}
 
 
-def tube_impedance(ts, coil, air, f, termination):
+def tube_impedance(ts, coil, air, f, termination, length=None):
     """Altavoz ajustado al aire libre + tubo en la cara delantera.
 
     Se resta la masa de aire de una cara (8ρa³/3, supuesto de pantalla) y se suma la
     impedancia de entrada del tubo reflejada al dominio mecánico (Sd²·Z_in).
     """
     w = 2 * np.pi * f
-    zin = ZwikkerKostenTube(TUBE_RADIUS, TUBE_LENGTH).abcd(w, air).input_impedance(
+    zin = ZwikkerKostenTube(TUBE_RADIUS, TUBE_LENGTH if length is None else length).abcd(w, air).input_impedance(
         termination.acoustic_impedance(w, air, TUBE_RADIUS))
     zm = (ts.rms + 1j * w * (ts.mms - 8 * air.rho * ts.radius**3 / 3) + 1 / (1j * w * ts.cms)
           + ts.sd**2 * zin)
@@ -113,6 +117,34 @@ def main() -> dict:
                                    "dZ_measured": round(float(d_meas[m][im]), 2),
                                    "f_model": round(float(tu.f[m][iM]), 1),
                                    "dZ_model": round(float(d_mod[m][iM]), 2)}
+    res["tube"]["quarter_wave_vs_length"] = {}
+    for length in TUBE_LENGTH_RANGE:
+        d = (np.abs(tube_impedance(lr2.ts, lr2.coil, air, tu.f, UnflangedLowKa(warn=False), length))
+             - np.abs(z_no_tube))
+        res["tube"]["quarter_wave_vs_length"][str(length)] = round(float(tu.f[m][np.argmax(np.abs(d[m]))]), 1)
+    # Hipótesis H1 (bloqueo B1): condición de operación distinta entre sesiones. Se reajustan
+    # Re, Cms y Rms sobre la medición con tubo, con el tubo modelado y Mms, Bl y bobina fijos.
+    tr = tu.band(10, 20000).decimate_log(400)
+
+    def with_p(p):
+        return replace(lr2.ts, re=p[0], cms=p[1], rms=p[2])
+
+    def resid_h(lp, tube: bool):
+        t = with_p(np.exp(lp))
+        zz = (tube_impedance(t, lr2.coil, air, tr.f, UnflangedLowKa(warn=False)) if tube
+              else free_air_impedance(t, lr2.coil, 2 * np.pi * tr.f))
+        e = (zz - tr.z) / np.abs(tr.z)
+        return np.concatenate([e.real, e.imag])
+
+    x0 = np.log([lr2.ts.re, lr2.ts.cms, lr2.ts.rms])
+    for label, tube in (("H1_refit_with_tube", True), ("H0_refit_without_tube", False)):
+        p = np.exp(least_squares(resid_h, x0, args=(tube,)).x)
+        t = with_p(p)
+        zz = (tube_impedance(t, lr2.coil, air, tu.f, UnflangedLowKa(warn=False)) if tube
+              else free_air_impedance(t, lr2.coil, 2 * np.pi * tu.f))
+        res["tube"][label] = {"re": round(p[0], 3), "cms_change_pct": round(100 * (p[1] / lr2.ts.cms - 1), 1),
+                              "rms": round(p[2], 3), "fs_model": round(peak_frequency(tu.f, zz, 50, 300), 2),
+                              "err": errs(tu.f, zz, tu.z)}
     hf = band_mask(tu.f, 600, 20000)
     res["tube"]["median_offset_tube_minus_free_600-20k"] = round(float(np.median(d_meas[hf])), 3)
 
