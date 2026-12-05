@@ -6,6 +6,10 @@ In line array systems, it is assumed that all sources are equal to guarantee a c
 
 <img src="https://raw.githubusercontent.com/SebastianCarvalhoSalazar/AcousticSourceModeling/master/Assets/AcousticField.gif" width="80%"></img>
 
+## Citation
+
+S. Carvalho Salazar and F. Carvajal Sánchez, *Evaluación del efecto de la variabilidad de los parámetros Thiele Small en un arreglo lineal de altavoces a través de un modelo analítico de fuente acústica*, undergraduate thesis (sound engineering), 2020. DOI: [10.13140/RG.2.2.25151.74407](https://doi.org/10.13140/RG.2.2.25151.74407). The thesis PDF is intentionally not stored in this repository.
+
 ## Legacy code
 
 The original MATLAB code (2019–2020), measurement data and an independent validation report (2026) are archived in [`legacy/`](legacy/README.md). See [`legacy/validacion_2026/VALIDACION.md`](legacy/validacion_2026/VALIDACION.md) for known implementation issues before reusing results.

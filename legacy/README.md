@@ -4,6 +4,8 @@ Esta carpeta guarda el código MATLAB del proyecto de grado *"Evaluación del ef
 
 Los archivos se copiaron **sin modificar** desde la carpeta de Drive del proyecto. Una excepción: los tres scripts de `repo_2023/` estaban en la raíz de este repositorio y se movieron aquí. Este código se conserva como referencia histórica y **no se mantiene**. El desarrollo nuevo irá en `src/` (Python).
 
+Referencia de la tesis: S. Carvalho Salazar y F. Carvajal Sánchez (2020), DOI [10.13140/RG.2.2.25151.74407](https://doi.org/10.13140/RG.2.2.25151.74407). El PDF de la tesis no se incluye en el repositorio.
+
 ## Contenido
 
 | Carpeta | Origen (Drive) | Contenido |
