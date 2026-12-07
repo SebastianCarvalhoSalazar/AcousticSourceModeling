@@ -25,6 +25,7 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | Python reproduce `Lossles_And_Lossly_Transmission_Line.m` (diferencia < 10⁻¹¹ dB) | `models/thevenin.py`, `experiments/validacion_tubo_103.py` | `tests/test_tubo_103.py` | `tests/golden/legacy_tubo_103.csv` (Octave) |
 | Tubo de 1,03 m: con el micrófono a 30 mm de la boca (montaje documentado), la forma del espectro en 550–2880 Hz tiene 2,19 dB de error (3,86 dB en 2020) y las resonancias −0,58 %; nivel absoluto no validado (B8) | `experiments/validacion_tubo_103.py` | `tests/test_docs_consistency.py` | `resultados/validacion_tubo_103.json` |
 | Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
+| El generador desde configuración reproduce los bancos publicados y exige la procedencia de Bl y de los σ | `simulation/bank_builder.py`, `experiments/configs/banco_pc68.json` | `tests/test_bank_builder.py` | AcousticBeamforming, `data/source_banks/` |
 | Los números de `auditoria.md` coinciden con el JSON regenerado | — | `tests/test_docs_consistency.py` | — |
 
 ## Cómo reproducir todo
@@ -35,6 +36,7 @@ python -m pytest -q                                   # incluye la regeneración
 python experiments/validacion_pc68.py                 # docs/resultados/
 python experiments/validacion_tubo_103.py             # docs/resultados/ (tubo de 1,03 m)
 python experiments/banco_fuentes.py                   # ../AcousticBeamforming/data/source_banks/
+python -m acoustic_source_modeling.simulation.bank_builder config.json   # banco para otro altavoz o geometría
 octave --no-gui legacy/validacion_2026/pruebas_fisicas.m   # validación del código original
 ```
 

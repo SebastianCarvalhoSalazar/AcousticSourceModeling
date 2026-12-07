@@ -20,7 +20,7 @@ The original MATLAB code (2019–2020), measurement data and an independent vali
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q                       # 59 tests, < 10 s
+python -m pytest -q                       # 66 tests, < 10 s
 python experiments/validacion_pc68.py     # regenerates docs/resultados/
 python experiments/validacion_tubo_103.py # 1.03 m tube validation
 ```
@@ -40,6 +40,7 @@ Key results so far:
 - **Traceability**: the legacy mode reproduces the 2020 MATLAB model to a relative error of about 1e-15 (`tests/test_legacy_golden.py`).
 - **Voice-coil losses (LR2)**: they cut the high-frequency impedance error of the 2020 model from 12.8 Ω to 0.43 Ω. This was measured on data not used for fitting.
 - **Thermoviscous tube model (Zwikker–Kosten)**: it predicts the measured quarter-wave tube resonance within 0.3–0.7 % (tube length 20.6–20.7 cm). An open discrepancy in low-frequency loading is documented as blocker B1.
+- **Array design chain with AcousticBeamforming**: `python -m acoustic_source_modeling.simulation.bank_builder config.json` fits the model to a measured impedance and writes a Monte Carlo source bank. The provenance of Bl and of the spreads is mandatory in the config. AcousticBeamforming then designs per-driver voltage filters and reports the expected contrast, level, voltage and excursion on simulated arrays not used in the design (see [`docs/integracion.md`](docs/integracion.md)).
 - **1.03 m tube driven by a measured Thévenin source** (compression driver, anechoic, unflanged; setup from the original course assignment): with the in-tube microphone at its documented position (30 mm inside the mouth, not at the mouth plane as the 2020 script assumed), the spectral-shape error in the source's trusted band drops from 3.86 to 2.19 dB. The 19 resonances are predicted 0.58 % low on average. Absolute levels are not validated: the two microphones disagree by a nearly flat ~17 dB relative to any acoustic model, which points to calibration (blocker B8).
 
 Documentation (in Spanish; index and traceability matrix in [`docs/README.md`](docs/README.md)):
