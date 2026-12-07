@@ -1,8 +1,14 @@
 """Los resultados citados en la documentación salen de docs/resultados/validacion_pc68.json, y
-ese JSON se puede regenerar exactamente con experiments/validacion_pc68.py."""
+ese JSON se puede regenerar con experiments/validacion_pc68.py.
+
+La regeneración se compara con rtol = 1e-6 (y una unidad del último decimal guardado), no bit a
+bit: con otras versiones de NumPy/SciPy (p. ej. Python 3.10 en CI) el optimizador del ajuste
+termina en parámetros que difieren ~1e-9 relativo, sin cambiar ninguna cifra citada.
+"""
 
 import importlib.util
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -22,13 +28,30 @@ def committed():
     return json.loads(RESULTS.read_text())
 
 
-def test_results_regenerate_exactly(tmp_path, monkeypatch):
+def _close(a, b, path=""):
+    if isinstance(b, dict):
+        assert isinstance(a, dict) and a.keys() == b.keys(), path
+        for k in b:
+            _close(a[k], b[k], f"{path}/{k}")
+    elif isinstance(b, list):
+        assert isinstance(a, list) and len(a) == len(b), path
+        for i, (u, v) in enumerate(zip(a, b)):
+            _close(u, v, f"{path}[{i}]")
+    elif isinstance(b, float):
+        decimals = len(repr(b).split(".")[1]) if "." in repr(b) and "e" not in repr(b) else 17
+        atol = 10.0 ** -decimals if decimals < 12 else 0.0
+        assert math.isclose(a, b, rel_tol=1e-6, abs_tol=atol), f"{path}: {a!r} != {b!r}"
+    else:
+        assert a == b, path
+
+
+def test_results_regenerate(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location("validacion_pc68", ROOT / "experiments" / "validacion_pc68.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     monkeypatch.setattr(mod, "OUT", tmp_path)
     mod.main()
-    assert json.loads((tmp_path / "validacion_pc68.json").read_text()) == json.loads(RESULTS.read_text())
+    _close(json.loads((tmp_path / "validacion_pc68.json").read_text()), json.loads(RESULTS.read_text()))
 
 
 def test_audit_numbers_match_results(committed):
