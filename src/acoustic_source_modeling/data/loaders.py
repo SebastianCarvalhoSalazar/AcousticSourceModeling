@@ -2,6 +2,12 @@
 
 Formato REW exportado (``legacy/validacion_ver10_2020/ZE_*.txt``): tres columnas
 frecuencia [Hz], |Z| [Ω], fase [°], separadas por espacios, sin encabezado.
+
+Tubo de 1,03 m (``source_data.mat``, ``measured_data.mat``, MATLAB 5.0, 17-oct-2019): vectores
+1×3200 en f = 1..3200 Hz (resolución 1 Hz, según el script que los usa). ``Ps`` y ``Zs`` son
+complejos; ``p_mouth`` y ``p_farfield`` son reales positivos. Que sean autoespectros |p|² lo
+dice el comentario del autor en ``Lossles_And_Lossly_Transmission_Line.m``; el método con que
+se obtuvieron Ps y Zs no está documentado.
 """
 
 from __future__ import annotations
@@ -11,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.io import loadmat
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LEGACY_MEASUREMENTS = REPO_ROOT / "legacy" / "validacion_ver10_2020"
@@ -48,3 +55,27 @@ def pc68_free_air() -> ImpedanceMeasurement:
 
 def pc68_tube_206() -> ImpedanceMeasurement:
     return load_rew_impedance(LEGACY_MEASUREMENTS / "ZE_Tubo_20.6CM.txt")
+
+
+@dataclass(frozen=True)
+class TubeMeasurement:
+    """Fuente de Thévenin (ps, zs) y presiones medidas |p| (raíz del autoespectro)."""
+
+    f: NDArray[np.float64]
+    ps: NDArray[np.complex128]
+    zs: NDArray[np.complex128]
+    p_mouth: NDArray[np.float64]
+    p_far: NDArray[np.float64]
+
+
+def tube_103() -> TubeMeasurement:
+    src = loadmat(LEGACY_MEASUREMENTS / "source_data.mat")
+    meas = loadmat(LEGACY_MEASUREMENTS / "measured_data.mat")
+    ps, zs = src["Ps"].ravel(), src["Zs"].ravel()
+    pm, pf = meas["p_mouth"].ravel(), meas["p_farfield"].ravel()
+    if not (ps.shape == zs.shape == pm.shape == pf.shape == (3200,)):
+        raise ValueError("se esperaban vectores de 3200 puntos")
+    if np.any(pm < 0) or np.any(pf < 0):
+        raise ValueError("un autoespectro no puede ser negativo")
+    return TubeMeasurement(np.arange(1.0, 3201.0), ps.astype(complex), zs.astype(complex),
+                           np.sqrt(pm), np.sqrt(pf))

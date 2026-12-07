@@ -55,7 +55,7 @@ octave --no-gui legacy/validacion_2026/ejecutar_main_octave.m > legacy/validacio
    - **Carga de radiación**: `Zam` usa la aproximación ka ≪ 1 de un extremo abierto **sin pestaña** (0,61ka), aunque la tesis describe un pistón en baffle. **T4**: se aparta de la impedancia exacta desde ka ≈ 0,5 (~1,2 kHz). Con ka = 5, R vale 6,25 frente a 0,99.
    - **Validez de la onda plana**: el modelo se evalúa hasta 22,6 kHz, pero el primer modo transversal del tubo (a = 22 mm) aparece en **4,58 kHz** (ka = 1,841).
    - **Carga del tubo de 20,6 cm**: el modelo baja la resonancia de 117,8 a 108,7 Hz, pero la medición casi no cambia (116,4 → 116,1 Hz).
-   - **Pérdidas térmicas**: se omiten; solo se modela el término viscoso. En el tubo de 1,03 m el modelo con pérdidas no mejora al modelo sin pérdidas (error RMS en la boca de 4,4 frente a 4,5 dB entre 20 y 1500 Hz).
+   - **Pérdidas térmicas**: se omiten; solo se modela el término viscoso. En el tubo de 1,03 m el modelo con pérdidas no mejora al modelo sin pérdidas: el error RMS en la boca entre 20 y 1500 Hz es de 4,51 dB con pérdidas viscosas y de 4,42 dB sin pérdidas (`docs/auditoria.md` §4.5).
    - **Viscosidad**: `n = 21·1.84e-5/Tc` hace que la viscosidad baje con la temperatura, pero la viscosidad del aire aumenta con la temperatura. Numéricamente queda cerca de 1,8·10⁻⁵ Pa·s.
 
 5. **Distancia de evaluación**.

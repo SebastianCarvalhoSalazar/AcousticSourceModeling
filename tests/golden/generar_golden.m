@@ -11,3 +11,16 @@ for L = [0 0.207]
   fid=fopen(fn,'w'); fprintf(fid,'# Octave 8.4 legacy/main_final_2020/SrcModeling.m, Peerless TA6FD00-04 values of Main.m, Vg=2.83 V, l=%.3f m\n# f_Hz,ZE_re,ZE_im,Umouth_re,Umouth_im,SPL_1m_dB (Umouth = PZAM/Zam = mouth volume velocity, RMS phasor, m^3/s)\n', L);
   fprintf(fid,'%.10g,%.17g,%.17g,%.17g,%.17g,%.17g\n', M'); fclose(fid);
 end
+
+% Tubo de 1,03 m: Lossles_And_Lossly_Transmission_Line.m original, sin modificar, con las
+% funciones de compatibilidad de legacy/validacion_2026/octave_compat (xline, immse, ...).
+addpath([R '/legacy/validacion_2026/octave_compat']);
+set(0, 'defaultfigurevisible', 'off');
+cd([R '/legacy/validacion_ver10_2020']);
+run('Lossles_And_Lossly_Transmission_Line.m');  % hace clear y redefine R = 8.31
+close all; R = getenv('REPO');
+idx = 1:7:numel(f);
+M = [f(idx)' PMdB(idx)' PMDdB(idx)' prdB(idx)' prDdB(idx)'];
+fid = fopen([R '/tests/golden/legacy_tubo_103.csv'], 'w');
+fprintf(fid, '# Octave 8.4 legacy/validacion_ver10_2020/Lossles_And_Lossly_Transmission_Line.m (source_data.mat, measured_data.mat)\n# f_Hz,PM_lossless_dB,PM_viscous_dB,Pfar_lossless_dB,Pfar_viscous_dB (re 20 uPa)\n');
+fprintf(fid, '%.10g,%.17g,%.17g,%.17g,%.17g\n', M'); fclose(fid);

@@ -71,3 +71,16 @@ class UnflangedLowKa:
             warnings.warn(f"UnflangedLowKa evaluado hasta ka = {ka.max():.2f} > {self.ka_max}: "
                           "fuera del rango de validez", RuntimeWarning, stacklevel=2)
         return air.z0 / (np.pi * radius**2) * (ka**2 / 4 + 1j * self.end_correction * ka)
+
+
+def simple_source_pressure(volume_velocity: ArrayLike, omega: ArrayLike, air: AirProperties,
+                           r: float, solid_angle: float = 4 * np.pi) -> NDArray[np.complex128]:
+    """Presión de una fuente simple a distancia r: p = jωρ0 Q e^{-jkr} / (Ω r).
+
+    Ω = 4π en campo libre (monopolo); Ω = 2π para una fuente en una pantalla infinita
+    (semiespacio). Exacta para una fuente puntual a cualquier r; para la boca de un tubo o un
+    pistón solo vale mientras ka ≪ 1 (radiación omnidireccional). Convención e^{jωt}.
+    """
+    w = np.asarray(omega, dtype=float)
+    k = w / air.c
+    return 1j * w * air.rho * np.asarray(volume_velocity) * np.exp(-1j * k * r) / (solid_angle * r)

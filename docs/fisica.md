@@ -34,6 +34,8 @@ Cadena ABCD: Z_e → girador Bl → Z_m → transformador Sd → (tubo) → carg
 - **Extremo sin pestaña, baja frecuencia**: Z_A = (ρ0c/S)[(ka)²/4 + jδka], con δ = 0,6133.
   - Solo es válido para ka ≪ 1; avisa por encima de ka = 0,5.
   - La medición con tubo lo favorece frente al pistón en pantalla (`auditoria.md` §5, B3).
+- **Fuente simple**: p = jωρ0 Q e^{−jkr}/(Ω r), con Ω = 4π en campo libre y 2π en semiespacio (`simple_source_pressure`). Es exacta para una fuente puntual a cualquier r. Para una boca o un pistón solo vale con ka ≪ 1.
+  - Prueba: Ω = 2π coincide con la fórmula de pistón en pantalla del script del tubo de 2020.
 
 ## 4. Directividad (`physics/directivity.py`)
 
@@ -56,7 +58,15 @@ Cadena ABCD: Z_e → girador Bl → Z_m → transformador Sd → (tubo) → carg
   - k = ω sqrt(ρ_eff C_eff), Z_c = sqrt(ρ_eff/C_eff)/S
 - **Implementación**: usa funciones de Bessel escaladas, de modo que es estable para |k_V a| ~ 10³.
 - **Pruebas**: límite de Poiseuille y masa 4/3 (< 0,1 %); atenuación de Kirchhoff en tubo ancho (< 3 %); convenio de signo Im(k) < 0.
-- **Validación experimental**: la resonancia del tubo de 20,6–20,7 cm coincide dentro de +0,3 a +0,7 %. La amplitud y la carga en fs no concuerdan (bloqueo B1).
+- **Validación experimental**:
+  - Tubo de 20,6–20,7 cm: la resonancia coincide dentro de +0,3 a +0,7 %. La amplitud y la carga en fs no concuerdan (bloqueo B1).
+  - Tubo de 1,03 m: 19 resonancias dentro de −0,58 % en promedio (máximo 2,79 %). El nivel en la boca tiene 2,4 dB RMS de error hasta 2,19 kHz y un sobrenivel sin atribuir de 7,4 dB por encima (`auditoria.md` §4.5; B7 y B8).
+
+## 5b. Fuente de Thévenin (`models/thevenin.py`)
+
+- Una fuente (Ps, Zs) excita una red ABCD terminada en Z_L: Z_in = (T11 Z_L + T12)/(T21 Z_L + T22), p1 = Ps Z_in/(Z_in + Zs), p2 = p1 Z_L/(T11 Z_L + T12).
+- Es el cálculo de `Lossles_And_Lossly_Transmission_Line.m`, que usa pinv(T); para una red recíproca (det T = 1) es lo mismo.
+- **Pruebas**: el divisor de presión con red identidad, p1 = Ps con Zs = 0 y la conservación de Re{pU*} en un tubo sin pérdidas.
 
 ## 6. Campo lejano y potencia (`models/source.py`)
 

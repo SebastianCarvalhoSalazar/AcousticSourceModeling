@@ -1,5 +1,5 @@
-"""Los resultados citados en la documentación salen de docs/resultados/validacion_pc68.json, y
-ese JSON se puede regenerar con experiments/validacion_pc68.py.
+"""Los resultados citados en la documentación salen de docs/resultados/validacion_pc68.json y
+validacion_tubo_103.json, y esos JSON se pueden regenerar con experiments/validacion_pc68.py y validacion_tubo_103.py.
 
 La regeneración se compara con rtol = 1e-6 (y una unidad del último decimal guardado), no bit a
 bit: con otras versiones de NumPy/SciPy (p. ej. Python 3.10 en CI) el optimizador del ajuste
@@ -73,3 +73,48 @@ def test_audit_numbers_match_results(committed):
     ]
     missing = [e for e in expected if e not in text]
     assert not missing, f"auditoria.md no cita estos valores del JSON: {missing}"
+
+
+TUBE_RESULTS = ROOT / "docs" / "resultados" / "validacion_tubo_103.json"
+
+
+def _signed(x: float, nd: int = 2) -> str:
+    return ("+" if x >= 0 else "−") + _es(abs(x), nd)
+
+
+def test_tube_103_results_regenerate(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("validacion_tubo_103", ROOT / "experiments" / "validacion_tubo_103.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "OUT", tmp_path)
+    mod.main()
+    _close(json.loads((tmp_path / "validacion_tubo_103.json").read_text()), json.loads(TUBE_RESULTS.read_text()))
+
+
+def test_tube_103_audit_numbers_match_results():
+    text = (ROOT / "docs" / "auditoria.md").read_text()
+    r = json.loads(TUBE_RESULTS.read_text())
+    expected = []
+    for model in ("legacy_sin_perdidas", "legacy_viscoso", "sin_perdidas", "zwikker_kosten"):
+        b = r["mouth"][model]
+        expected.append(" | ".join([_es(b["20-1500"]["rms"], 2), _es(b["550-2880"]["rms"], 2)]
+                                   + [f"{_es(b[k]['rms'], 2)} ({_signed(b[k]['bias'])})"
+                                      for k in ("200-2190", "2190-3200")]))
+    for model in ("sin_perdidas", "zwikker_kosten"):
+        p = r["peaks"][model]
+        expected += [_es(abs(p["mean_dHz"]), 1) + " Hz por debajo", _signed(p["mean_rel_pct"])]
+    expected += [str(r["peaks"]["zwikker_kosten"]["matched"]) + " máximos",
+                 _es(r["peaks"]["zwikker_kosten"]["max_abs_rel_pct"], 2),
+                 _es(r["length_sensitivity"]["1.025"]["200-2190"]["rms"], 2),
+                 _es(r["length_sensitivity"]["1.040"]["200-2190"]["rms"], 2),
+                 _es(r["data"]["ka_max"], 2), _es(r["data"]["f_ka_0.5"] / 1000, 2) + " kHz",
+                 _es(r["data"]["plane_wave_cutoff_Hz"] / 1000, 2) + " kHz",
+                 _es(r["mouth"]["sin_perdidas"]["20-200"]["rms"], 2) + " dB sin pérdidas",
+                 _es(r["mouth"]["zwikker_kosten"]["20-200"]["rms"], 2) + " dB con Zwikker–Kosten",
+                 f'{_es(r["data"]["mouth_min_20_100Hz"]["spl"], 1)} dB SPL en {r["data"]["mouth_min_20_100Hz"]["f"]:.0f} Hz']
+    for model in ("monopolo_4pi", "semiespacio_2pi_legacy"):
+        rat = r["radiation"][model]["ratio_far_mouth"]
+        expected.append(" | ".join([_signed(rat["200-2190"]["bias"]) + " dB", _signed(rat["2190-3200"]["bias"]) + " dB",
+                                    _es(rat["200-3200"]["rms"], 2) + " dB"]))
+    missing = [e for e in expected if e not in text]
+    assert not missing, f"auditoria.md no cita estos valores de validacion_tubo_103.json: {missing}"
