@@ -33,13 +33,14 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 ## 3. Reproducibilidad y calidad
 
 - `pyproject.toml`: dependencias mínimas `numpy` y `scipy`; `matplotlib` y `pytest` como extras.
-- `pytest`: 49 pruebas, en 7 grupos:
+- `pytest`: 51 pruebas, en 8 grupos:
   - unitarias por elemento;
   - límites físicos;
   - reproducción del legacy contra salidas de Octave;
   - balance de potencia de integración;
   - recuperación de parámetros sintéticos;
   - banco de fuentes (contrato de integración);
+  - consistencia entre documentación y resultados (regeneración exacta del JSON y cifras citadas en `auditoria.md`);
   - mediciones, con la marca `measurement`.
 - CI: GitHub Actions (`.github/workflows/tests.yml`) con Python 3.10, 3.12 y 3.13. Se verificó localmente una instalación limpia con Python 3.11.
 - Aleatoriedad: siempre con un `numpy.random.Generator` explícito.
@@ -59,7 +60,7 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 | 5a | Banco de fuentes PC68-4 con variabilidad TS (`simulation/source_bank.py`) y propagación en AcousticBeamforming | ✅ Hecho | 4a, 4b | Contrato `.npz` v1 validado en ambos repositorios; pistón en pantalla → 2× monopolo para ka → 0 | Sin acoplamiento mutuo (supuesto) |
 | 5b | Monte Carlo de contraste y error de reproducción | ✅ Hecho (simulación) | 5a | Semilla fija; conjuntos de estimación y evaluación separados; barrido σ_Bl de 2 a 30,6 % | B2: los σ siguen sin verificar |
 | 5c | Diseño robusto en AcousticBeamforming | ✅ Hecho | 5b | Iguala al mejor Tikhonov elegido a posteriori sin ajustar β (AcousticBeamforming, `docs/auditoria.md`) | Validación experimental del arreglo pendiente |
-| 6 | Documentación sincronizada de ambos repositorios | En curso | todas | README, física, datos e integración en ambos | — |
+| 6 | Documentación sincronizada de ambos repositorios | ✅ Hecho | todas | Índice y matriz de trazabilidad en ambos; `integracion.md` y `referencias.md` idénticos; cifras de la documentación verificadas por pruebas | La identidad entre repositorios se verifica a mano (`diff`), no en CI |
 
 ## 5. Contrato con AcousticBeamforming (etapa 5)
 

@@ -20,7 +20,7 @@ The original MATLAB code (2019–2020), measurement data and an independent vali
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q                       # 49 tests, < 10 s
+python -m pytest -q                       # 51 tests, < 10 s
 python experiments/validacion_pc68.py     # regenerates docs/resultados/
 ```
 
@@ -40,9 +40,11 @@ Key results so far:
 - **Voice-coil losses (LR2)**: they cut the high-frequency impedance error of the 2020 model from 12.8 Ω to 0.43 Ω. This was measured on data not used for fitting.
 - **Thermoviscous tube model (Zwikker–Kosten)**: it predicts the measured quarter-wave tube resonance within 0.3–0.7 % (tube length 20.6–20.7 cm). An open discrepancy in low-frequency loading is documented as blocker B1.
 
-Documentation (in Spanish):
+Documentation (in Spanish; index and traceability matrix in [`docs/README.md`](docs/README.md)):
 
 - [`docs/auditoria.md`](docs/auditoria.md): scientific audit, equation traceability, blockers.
 - [`docs/arquitectura.md`](docs/arquitectura.md): architecture decisions, work plan, integration contract.
+- [`docs/fisica.md`](docs/fisica.md): equations, validity ranges and tests.
 - [`docs/datos.md`](docs/datos.md): data provenance.
+- [`docs/referencias.md`](docs/referencias.md): bibliography with verification status.
 - [`docs/integracion.md`](docs/integracion.md): source-bank contract with [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming), which uses these loudspeaker models to study how Thiele–Small variability degrades acoustic contrast (`experiments/banco_fuentes.py` writes the banks).

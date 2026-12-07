@@ -1,0 +1,38 @@
+# Documentación de AcousticSourceModeling
+
+| Documento | Contenido |
+|---|---|
+| [`fisica.md`](fisica.md) | Ecuaciones, rangos de validez y pruebas de cada modelo |
+| [`auditoria.md`](auditoria.md) | Auditoría científica: trazabilidad con el código de 2020, correcciones con evidencia, bloqueos B1–B6 |
+| [`arquitectura.md`](arquitectura.md) | Decisiones de arquitectura y plan de trabajo con estados y criterios de aceptación |
+| [`datos.md`](datos.md) | Procedencia de mediciones, datasheets y salidas de referencia |
+| [`integracion.md`](integracion.md) | Contrato `.npz` con AcousticBeamforming (idéntico en ambos repositorios) |
+| [`referencias.md`](referencias.md) | Bibliografía con estado de verificación (idéntico en ambos repositorios) |
+| [`resultados/`](resultados/) | Salidas de `experiments/validacion_pc68.py` (JSON y figuras) |
+| [`../legacy/validacion_2026/VALIDACION.md`](../legacy/validacion_2026/VALIDACION.md) | Validación del código MATLAB original en Octave |
+
+## Matriz de trazabilidad
+
+Cada resultado citado en la documentación sale de un archivo generado por un script y está protegido por una prueba.
+
+| Afirmación | Código | Prueba | Resultado |
+|---|---|---|---|
+| El modo legacy reproduce `SrcModeling.m` (error relativo ~10⁻¹⁵) | `models/source.py::legacy_system` | `tests/test_legacy_golden.py` | `tests/golden/*.csv` (Octave) |
+| La directividad corregida da 3,01 dB para un pistón pequeño (el código de 2020 daba 0 dB) | `physics/directivity.py` | `tests/test_radiation_directivity.py` | — |
+| La bobina LR2 reduce el error de \|Z\| entre 1 y 20 kHz de 12,8 a 0,43 Ω, sobre una medición no usada en el ajuste | `models/transducer.py::LR2`, `validation/fitting.py` | `tests/test_measurements_pc68.py` | `resultados/validacion_pc68.json` |
+| El tubo Zwikker–Kosten cumple los límites de Poiseuille y de Kirchhoff | `models/waveguide.py` | `tests/test_air_waveguide.py` | — |
+| La resonancia del tubo se predice entre +0,3 y +0,7 % | `experiments/validacion_pc68.py` | `tests/test_docs_consistency.py` | `resultados/validacion_pc68.json` |
+| Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
+| Los números de `auditoria.md` coinciden con el JSON regenerado | — | `tests/test_docs_consistency.py` | — |
+
+## Cómo reproducir todo
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q                                   # incluye la regeneración del JSON de resultados
+python experiments/validacion_pc68.py                 # docs/resultados/
+python experiments/banco_fuentes.py                   # ../AcousticBeamforming/data/source_banks/
+octave --no-gui legacy/validacion_2026/pruebas_fisicas.m   # validación del código original
+```
+
+Las salidas de Octave de `tests/golden/` se regeneran con `REPO=$PWD octave --no-gui -q tests/golden/generar_golden.m`.
