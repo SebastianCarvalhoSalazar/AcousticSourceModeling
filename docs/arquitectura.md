@@ -33,12 +33,13 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 ## 3. Reproducibilidad y calidad
 
 - `pyproject.toml`: dependencias mínimas `numpy` y `scipy`; `matplotlib` y `pytest` como extras.
-- `pytest`: 46 pruebas, en 6 grupos:
+- `pytest`: 49 pruebas, en 7 grupos:
   - unitarias por elemento;
   - límites físicos;
   - reproducción del legacy contra salidas de Octave;
   - balance de potencia de integración;
   - recuperación de parámetros sintéticos;
+  - banco de fuentes (contrato de integración);
   - mediciones, con la marca `measurement`.
 - CI: GitHub Actions (`.github/workflows/tests.yml`) con Python 3.10, 3.12 y 3.13. Se verificó localmente una instalación limpia con Python 3.11.
 - Aleatoriedad: siempre con un `numpy.random.Generator` explícito.
@@ -55,13 +56,11 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 | 4b | Bobina LR2 | ✅ Hecho (PC68-4) | 4a | Mejora fuera de muestra: 2–20 kHz, de 4,83 a 1,12 Ω; tubo > 1 kHz, de 13,3 a 0,43 Ω | Peerless sin medición: se usa el PC68-4 como referencia (decisión del autor) |
 | 4c | Tubo con pérdidas (Zwikker–Kosten) | ✅ Implementado; ⚠️ validación parcial | 4a | Límites de Poiseuille y Kirchhoff; resonancia del tubo a +0,3–0,7 % | B1: la carga en fs y la amplitud no concuerdan |
 | 4d | Tubo de 1,03 m (`source_data.mat`, `measured_data.mat`) | Pendiente | 4c | Error en la boca menor que el de 2020 (4,4 dB) | Los datos son autoespectros (sin fase); hay que confirmar su formato |
-| 5a | Arreglo lineal con fuentes TS reales (PC68-4 con LR2 ajustado) | Pendiente | 4a, 4b | Campo de N fuentes que coincide con N monopolos para ka → 0; DI con integración esférica | Distancia de campo lejano (E13) |
-| 5b | Monte Carlo de contraste y error de reproducción | Pendiente | 5a | Semilla fija; intervalos de confianza; barrido de σ_Bl | B2 |
-| 5c | Optimización robusta en AcousticBeamforming | Pendiente | 5b | Tikhonov y métodos robustos con esfuerzo acotado; comparación con pinv | Contrato de interfaz entre repositorios |
+| 5a | Banco de fuentes PC68-4 con variabilidad TS (`simulation/source_bank.py`) y propagación en AcousticBeamforming | ✅ Hecho | 4a, 4b | Contrato `.npz` v1 validado en ambos repositorios; pistón en pantalla → 2× monopolo para ka → 0 | Sin acoplamiento mutuo (supuesto) |
+| 5b | Monte Carlo de contraste y error de reproducción | ✅ Hecho (simulación) | 5a | Semilla fija; conjuntos de estimación y evaluación separados; barrido σ_Bl de 2 a 30,6 % | B2: los σ siguen sin verificar |
+| 5c | Diseño robusto en AcousticBeamforming | ✅ Hecho | 5b | Iguala al mejor Tikhonov elegido a posteriori sin ajustar β (AcousticBeamforming, `docs/auditoria.md`) | Validación experimental del arreglo pendiente |
 | 6 | Documentación sincronizada de ambos repositorios | En curso | todas | README, física, datos e integración en ambos | — |
 
-## 5. Contrato previsto con AcousticBeamforming (etapa 5)
+## 5. Contrato con AcousticBeamforming (etapa 5)
 
-Por ahora los repositorios se mantienen independientes. El contrato mínimo es un arreglo complejo de **velocidad volumétrica por fuente y frecuencia** (m³/s RMS, convención e^{jωt}), generado por este paquete para una tensión de entrada dada, junto con el radio de cada fuente (para su directividad de pistón).
-
-AcousticBeamforming lo consume como fuerza de fuente en lugar de un monopolo de amplitud unitaria. El formato de intercambio (`.npz` con `f`, `U[n_fuentes, n_f]`, `radius`, `metadata`) se documentará en ambos repositorios.
+Implementado: ver [`integracion.md`](integracion.md), idéntico en los dos repositorios. Los resultados del beamforming con fuentes PC68-4 están en AcousticBeamforming, `docs/auditoria.md` §2.

@@ -20,7 +20,7 @@ The original MATLAB code (2019–2020), measurement data and an independent vali
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q                       # 46 tests, < 2 s
+python -m pytest -q                       # 49 tests, < 10 s
 python experiments/validacion_pc68.py     # regenerates docs/resultados/
 ```
 
@@ -45,3 +45,4 @@ Documentation (in Spanish):
 - [`docs/auditoria.md`](docs/auditoria.md): scientific audit, equation traceability, blockers.
 - [`docs/arquitectura.md`](docs/arquitectura.md): architecture decisions, work plan, integration contract.
 - [`docs/datos.md`](docs/datos.md): data provenance.
+- [`docs/integracion.md`](docs/integracion.md): source-bank contract with [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming), which uses these loudspeaker models to study how Thiele–Small variability degrades acoustic contrast (`experiments/banco_fuentes.py` writes the banks).
