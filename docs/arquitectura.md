@@ -33,7 +33,7 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 ## 3. Reproducibilidad y calidad
 
 - `pyproject.toml`: dependencias mínimas `numpy` y `scipy`; `matplotlib` y `pytest` como extras.
-- `pytest`: 58 pruebas, en 8 grupos:
+- `pytest`: 59 pruebas, en 8 grupos:
   - unitarias por elemento;
   - límites físicos;
   - reproducción del legacy contra salidas de Octave (`SrcModeling.m` y el script del tubo de 1,03 m);
@@ -56,7 +56,7 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 | 4a | Núcleo físico y modo legacy | ✅ Hecho | 3 | Golden de Octave reproducido con error < 1e-12; límites físicos verificados | — |
 | 4b | Bobina LR2 | ✅ Hecho (PC68-4) | 4a | Mejora fuera de muestra: 2–20 kHz, de 4,83 a 1,12 Ω; tubo > 1 kHz, de 13,3 a 0,43 Ω | Peerless sin medición: se usa el PC68-4 como referencia (decisión del autor) |
 | 4c | Tubo con pérdidas (Zwikker–Kosten) | ✅ Implementado; ⚠️ validación parcial | 4a | Límites de Poiseuille y Kirchhoff; resonancia del tubo a +0,3–0,7 % | B1: la carga en fs y la amplitud no concuerdan |
-| 4d | Tubo de 1,03 m (`source_data.mat`, `measured_data.mat`) | ✅ Hecho; ⚠️ criterio cumplido en parte | 4c | Error en la boca menor que el de 2020: se cumple en 550–2880 Hz (3,93 frente a 4,38 dB) y en 200–3200 Hz, pero no en 20–1500 Hz (4,55 frente a 4,42 dB). Resonancias dentro de −0,58 % en promedio (`auditoria.md` §4.5) | B7: el campo lejano medido está ~5 dB sobre el modelo de campo libre. B8: procedencia de Ps y Zs; sobrenivel de 7,4–8,6 dB sobre 2,19 kHz sin atribuir |
+| 4d | Tubo de 1,03 m (`source_data.mat`, `measured_data.mat`) | ✅ Hecho (forma y resonancias); ⚠️ nivel absoluto bloqueado | 4c | Criterio revisado (`auditoria.md` §4.5): forma del espectro en 550–2880 Hz, en la posición documentada del micrófono (30 mm dentro del tubo), mejor que la de 2020. Resultado: 2,19 frente a 3,86 dB. Resonancias −0,58 % en promedio | B8: el cociente entre micrófonos está 16,92 dB fuera del modelo, probablemente por calibración. B7 resuelto |
 | 5a | Banco de fuentes PC68-4 con variabilidad TS (`simulation/source_bank.py`) y propagación en AcousticBeamforming | ✅ Hecho | 4a, 4b | Contrato `.npz` v1 validado en ambos repositorios; pistón en pantalla → 2× monopolo para ka → 0 | Sin acoplamiento mutuo (supuesto) |
 | 5b | Monte Carlo de contraste y error de reproducción | ✅ Hecho (simulación) | 5a | Semilla fija; conjuntos de estimación y evaluación separados; barrido σ_Bl de 2 a 30,6 % | B2: los σ siguen sin verificar |
 | 5c | Diseño robusto en AcousticBeamforming | ✅ Hecho | 5b | Iguala al mejor Tikhonov elegido a posteriori sin ajustar β (AcousticBeamforming, `docs/auditoria.md`) | Validación experimental del arreglo pendiente |

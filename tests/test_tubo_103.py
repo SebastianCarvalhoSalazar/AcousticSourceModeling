@@ -81,3 +81,20 @@ def test_simple_source_pressure():
     k, u0 = w / air.c, q / (np.pi * a**2)
     legacy = 0.5j * air.z0 * u0 * (a / r) * (k * a) * np.exp(-1j * k * r)
     assert np.isclose(p2, legacy, rtol=1e-14) and np.isclose(p2, 2 * p4, rtol=1e-14)
+
+
+def test_pressure_inside_tube():
+    exp = _experiment()
+    air = AirProperties.from_temperature(21.0)
+    w = 2 * np.pi * np.array([300.0, 1200.0, 2500.0])
+    zr = UnflangedLowKa(warn=False).acoustic_impedance(w, air, exp.RADIUS)
+    rng = np.random.default_rng(1)
+    src = AcousticTheveninSource(rng.normal(size=3) + 1j, 1e6 * (1 + 1j * rng.normal(size=3)))
+    full = src.drive(LosslessTube(exp.RADIUS, exp.LENGTH).abcd(w, air), zr)
+    # x = 0: plano de la boca
+    np.testing.assert_allclose(exp.pressure_inside(full, LosslessTube, air, w, 0.0), full.p_out, rtol=1e-14)
+    # x = 0,03 m: igual a la salida de un tubo 0,03 m más corto cargado con el tramo final
+    x = 0.03
+    tail = LosslessTube(exp.RADIUS, x).abcd(w, air)
+    head = src.drive(LosslessTube(exp.RADIUS, exp.LENGTH - x).abcd(w, air), tail.input_impedance(zr))
+    np.testing.assert_allclose(exp.pressure_inside(full, LosslessTube, air, w, x), head.p_out, rtol=1e-10)

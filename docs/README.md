@@ -23,7 +23,7 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | El tubo Zwikker–Kosten cumple los límites de Poiseuille y de Kirchhoff | `models/waveguide.py` | `tests/test_air_waveguide.py` | — |
 | La resonancia del tubo se predice entre +0,3 y +0,7 % | `experiments/validacion_pc68.py` | `tests/test_docs_consistency.py` | `resultados/validacion_pc68.json` |
 | Python reproduce `Lossles_And_Lossly_Transmission_Line.m` (diferencia < 10⁻¹¹ dB) | `models/thevenin.py`, `experiments/validacion_tubo_103.py` | `tests/test_tubo_103.py` | `tests/golden/legacy_tubo_103.csv` (Octave) |
-| Tubo de 1,03 m: resonancias dentro de −0,58 % en promedio; el campo lejano medido está ~5 dB sobre el modelo de campo libre | `experiments/validacion_tubo_103.py` | `tests/test_docs_consistency.py` | `resultados/validacion_tubo_103.json` |
+| Tubo de 1,03 m: con el micrófono a 30 mm de la boca (montaje documentado), la forma del espectro en 550–2880 Hz tiene 2,19 dB de error (3,86 dB en 2020) y las resonancias −0,58 %; nivel absoluto no validado (B8) | `experiments/validacion_tubo_103.py` | `tests/test_docs_consistency.py` | `resultados/validacion_tubo_103.json` |
 | Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
 | Los números de `auditoria.md` coinciden con el JSON regenerado | — | `tests/test_docs_consistency.py` | — |
 

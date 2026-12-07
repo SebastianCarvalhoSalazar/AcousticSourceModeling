@@ -1,7 +1,14 @@
 """Validación del tubo de 1,03 m (plan 4d) contra source_data.mat y measured_data.mat.
 
-Una fuente de Thévenin (Ps, Zs) excita un tubo de 1,03 m y 25 mm de diámetro interior
-abierto en el otro extremo; se miden |p| en la boca y a 0,5 m. Escribe
+Montaje según el enunciado del curso ("Proyecto Final - V2.pdf", Drive del proyecto): un
+driver de compresión SAMMI NSU-50N, caracterizado (Ps, Zs) en tubo de impedancia por el
+método de función de transferencia con múltiples micrófonos, excita un tubo de acrílico de
+1,03 m y 25 mm de diámetro interior, sin pestaña, en cámara anecoica. Micrófono de 1/4" dentro
+del tubo, 30 mm antes de la boca; micrófono de 1/2" a 0,5 m en el eje. 21 °C, ρ = 1,2041 kg/m³.
+Banda de mayor confianza de la caracterización de la fuente: 550-2880 Hz.
+
+El script de 2020 evaluaba la presión en el plano de la boca; aquí se reproduce para
+trazabilidad y se compara con la posición documentada del micrófono. Escribe
 docs/resultados/validacion_tubo_103.json y docs/resultados/tubo_103.png.
 
 Uso: python experiments/validacion_tubo_103.py
@@ -30,13 +37,14 @@ from acoustic_source_modeling.physics.radiation import (UnflangedLowKa,  # noqa:
 
 OUT = ROOT / "docs" / "resultados"
 
-# Geometría y temperatura de Lossles_And_Lossly_Transmission_Line.m (no hay otra fuente).
-LENGTH, RADIUS, R_FAR, T_CELSIUS = 1.03, 0.0125, 0.5, 21.0
+# Montaje del enunciado (coincide con Lossles_And_Lossly_Transmission_Line.m).
+LENGTH, RADIUS, R_FAR, T_CELSIUS, MIC_INSIDE = 1.03, 0.0125, 0.5, 21.0, 0.03
 LENGTHS = (1.02, 1.025, 1.03, 1.035, 1.04)
-# Bandas: las dos del script de 2020 (20-1500 Hz en VALIDACION.md; 550-2880 Hz marcadas en
-# sus figuras), 20-200 Hz, 200-2190 Hz (sobre la 1.ª resonancia y con ka <= 0,5), 2190-3200 Hz
-# y 200-3200 Hz.
-BANDS = [(20, 1500), (550, 2880), (20, 200), (200, 2190), (2190, 3200), (200, 3200)]
+MIC_POSITIONS = tuple(round(0.01 * i, 2) for i in range(9))  # 0 a 8 cm; solo diagnóstico
+TRUSTED = "550-2880"
+# Bandas: 550-2880 Hz (confianza de la fuente, según el enunciado); 20-1500 Hz (VALIDACION.md);
+# 20-200 Hz y 200-550 Hz por debajo de la banda confiable; 2880-3200 Hz por encima.
+BANDS = [(550, 2880), (20, 1500), (20, 200), (200, 550), (2880, 3200)]
 
 
 def legacy_air() -> AirProperties:
@@ -50,12 +58,20 @@ def spl(p):
 
 
 def band_stats(f, err_db):
+    """Error RMS, sesgo (media) y forma (desviación estándar, sin el sesgo) por banda [dB]."""
     out = {}
     for lo, hi in BANDS:
         e = err_db[(f >= lo) & (f <= hi)]
         out[f"{lo}-{hi}"] = {"rms": round(float(np.sqrt(np.mean(e**2))), 2),
-                             "bias": round(float(np.mean(e)), 2)}
+                             "bias": round(float(np.mean(e)), 2),
+                             "std": round(float(np.std(e)), 2)}
     return out
+
+
+def pressure_inside(sol, tube, air, w, x=MIC_INSIDE):
+    """Presión a x metros dentro del tubo, antes de la boca: [p; U](x) = T(x)·[p; U](boca)."""
+    t = tube(RADIUS, x).abcd(w, air).m
+    return t[..., 0, 0] * sol.p_out + t[..., 0, 1] * sol.u_out
 
 
 def solve(m, tube, termination, air, length=LENGTH):
@@ -82,7 +98,7 @@ def main() -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     m = tube_103()
     f, w = m.f, 2 * np.pi * m.f
-    meas_mouth = spl(m.p_mouth)
+    meas_mic = spl(m.p_mouth)  # micrófono de 1/4" a 30 mm de la boca (variable p_mouth)
     air = AirProperties.from_temperature(T_CELSIUS)
     lair = legacy_air()
     res: dict = {"data": {
@@ -92,8 +108,8 @@ def main() -> dict:
         "f_ka_0.5": round(float(0.5 * air.c / (2 * np.pi * RADIUS)), 1),
         "plane_wave_cutoff_Hz": round(plane_wave_cutoff(RADIUS, air.c), 1)}}
     low = (f >= 20) & (f <= 100)
-    i_min = int(np.argmin(meas_mouth[low]))
-    res["data"]["mouth_min_20_100Hz"] = {"f": float(f[low][i_min]), "spl": round(float(meas_mouth[low][i_min]), 1)}
+    i_min = int(np.argmin(meas_mic[low]))
+    res["data"]["mouth_min_20_100Hz"] = {"f": float(f[low][i_min]), "spl": round(float(meas_mic[low][i_min]), 1)}
 
     models = {
         "legacy_sin_perdidas": (LosslessTube, UnflangedLowKa(end_correction=0.6, warn=False), lair),
@@ -102,13 +118,23 @@ def main() -> dict:
         "zwikker_kosten": (ZwikkerKostenTube, UnflangedLowKa(), air),
     }
     sols = {k: solve(m, *v) for k, v in models.items()}
-    res["mouth"] = {k: band_stats(f, spl(s.p_out) - meas_mouth) for k, (s, _) in sols.items()}
+    tubes = {k: v[0] for k, v in models.items()}
+    airs = {k: v[2] for k, v in models.items()}
+    # Plano de la boca: lo que calculaba el script de 2020.
+    res["mouth_plane"] = {k: band_stats(f, spl(s.p_out) - meas_mic) for k, (s, _) in sols.items()}
+    # Posición documentada del micrófono: 30 mm dentro del tubo.
+    mic = {k: pressure_inside(sols[k][0], tubes[k], airs[k], w) for k in ("sin_perdidas", "zwikker_kosten")}
+    res["mic_inside"] = {k: band_stats(f, spl(p) - meas_mic) for k, p in mic.items()}
+    zk = sols["zwikker_kosten"][0]
+    res["mic_position_scan"] = {
+        f"{x:.2f}": band_stats(f, spl(pressure_inside(zk, ZwikkerKostenTube, air, w, x)) - meas_mic)[TRUSTED]
+        for x in MIC_POSITIONS}
 
     # Resonancias: dependen de la longitud, c, la corrección de extremo y Zs, no del nivel.
-    fp_meas = peaks(f, meas_mouth)
+    fp_meas = peaks(f, meas_mic)
     res["peaks"] = {"measured": [float(x) for x in fp_meas]}
-    for k in ("sin_perdidas", "zwikker_kosten"):
-        pairs = match_peaks(fp_meas, peaks(f, spl(sols[k][0].p_out)))
+    for k, p in mic.items():
+        pairs = match_peaks(fp_meas, peaks(f, spl(p)))
         d = np.array([b - a for a, b in pairs])
         r = np.array([(b - a) / a for a, b in pairs])
         res["peaks"][k] = {"matched": len(pairs), "mean_dHz": round(float(d.mean()), 1),
@@ -118,55 +144,55 @@ def main() -> dict:
 
     # Sensibilidad a la longitud (no medida con incertidumbre conocida).
     res["length_sensitivity"] = {
-        f"{L:.3f}": band_stats(f, spl(solve(m, ZwikkerKostenTube, UnflangedLowKa(), air, L)[0].p_out)
-                               - meas_mouth) for L in LENGTHS}
+        f"{L:.3f}": band_stats(f, spl(pressure_inside(solve(m, ZwikkerKostenTube, UnflangedLowKa(), air, L)[0],
+                                                      ZwikkerKostenTube, air, w)) - meas_mic)[TRUSTED]
+        for L in LENGTHS}
 
-    # Radiación: |p(0,5 m)| / |p_boca| no depende de Ps ni de Zs. Con la boca como fuente
-    # simple, p_lejos/p_boca = jωρ/(Ω r Z_rad).
-    zk, zr = sols["zwikker_kosten"]
-    meas_ratio = 20 * np.log10(m.p_far / m.p_mouth)
+    # Campo lejano: cámara anecoica, tubo sin pestaña → fuente simple en campo libre (Ω = 4π).
+    # Se conserva Ω = 2π (script de 2020) solo para trazabilidad.
     meas_far = spl(m.p_far)
-    res["radiation"] = {}
-    for name, omega_solid in (("monopolo_4pi", 4 * np.pi), ("semiespacio_2pi_legacy", 2 * np.pi)):
-        ratio = 20 * np.log10(np.abs(simple_source_pressure(1.0, w, air, R_FAR, omega_solid) / zr))
-        res["radiation"][name] = {
-            "ratio_far_mouth": band_stats(f, ratio - meas_ratio),
-            "far_field": band_stats(f, spl(simple_source_pressure(zk.u_out, w, air, R_FAR, omega_solid))
-                                    - meas_far)}
+    res["far_field"] = {}
+    for k in ("sin_perdidas", "zwikker_kosten"):
+        for name, omega_solid in (("4pi", 4 * np.pi), ("2pi_legacy", 2 * np.pi)):
+            res["far_field"][f"{k}/{name}"] = band_stats(
+                f, spl(simple_source_pressure(sols[k][0].u_out, w, air, R_FAR, omega_solid)) - meas_far)
+    # Coherencia entre los dos micrófonos: (lejos/interior) modelo − medido. No depende de Ps.
+    far_zk = simple_source_pressure(zk.u_out, w, air, R_FAR)
+    res["ratio_far_mic"] = band_stats(f, (spl(far_zk) - spl(mic["zwikker_kosten"])) - (meas_far - meas_mic))
     (OUT / "validacion_tubo_103.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
-    plot(f, m, sols, zr, air, w, meas_ratio)
+    plot(f, m, sols["legacy_sin_perdidas"][0], mic["zwikker_kosten"], far_zk,
+         res["mic_inside"]["zwikker_kosten"][TRUSTED]["bias"])
     return res
 
 
-def plot(f, m, sols, zr, air, w, meas_ratio):
+def plot(f, m, legacy, mic_zk, far_zk, bias):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    blue, orange, green = "#257de0", "#f47230", "#00b894"
+    blue, orange = "#257de0", "#f47230"
+    lo, hi = (float(x) for x in TRUSTED.split("-"))
     fig, ax = plt.subplots(2, 1, figsize=(10, 8), sharex=True, constrained_layout=True)
-    ax[0].plot(f, spl(m.p_mouth), color="0.2", lw=1.2, label="Medido")
-    ax[0].plot(f, spl(sols["legacy_sin_perdidas"][0].p_out), color=orange, lw=1, label="2020 (sin pérdidas)")
-    ax[0].plot(f, spl(sols["zwikker_kosten"][0].p_out), color=blue, lw=1, label="Zwikker–Kosten")
-    ax[0].set_ylabel("SPL en la boca [dB re 20 µPa]")
-    ax[0].set_ylim(20, 105)
+    ax[0].plot(f, spl(m.p_mouth), color="0.2", lw=1.2, label="Medido (1/4\", 30 mm dentro del tubo)")
+    ax[0].plot(f, spl(legacy.p_out), color=orange, lw=1, label="2020: plano de la boca, sin pérdidas")
+    ax[0].plot(f, spl(mic_zk) - bias, color=blue, lw=1,
+               label=f"Zwikker–Kosten a 30 mm, desplazado {-bias:+.1f} dB".replace(".", ",").replace("-", "−"))
+    ax[0].set_ylabel("SPL [dB re 20 µPa]")
+    ax[0].set_ylim(20, 110)
     ax[0].legend(loc="lower right", frameon=False)
-    ax[0].set_title("Tubo de 1,03 m: presión en la boca")
-    ax[1].plot(f, meas_ratio, color="0.2", lw=1.2, label="Medido")
-    for omega_solid, c, lab in ((4 * np.pi, blue, "Fuente simple, campo libre (Ω = 4π)"),
-                                (2 * np.pi, green, "Semiespacio (Ω = 2π, script de 2020)")):
-        ax[1].plot(f, 20 * np.log10(np.abs(simple_source_pressure(1.0, w, air, R_FAR, omega_solid) / zr)),
-                   color=c, lw=1.2, label=lab)
-    ax[1].set_ylim(-50, -25)
-    ax[1].set_ylabel("|p(0,5 m)| / |p boca| [dB]")
+    ax[0].set_title("Tubo de 1,03 m: micrófono interior")
+    ax[1].plot(f, spl(m.p_far), color="0.2", lw=1.2, label="Medido (1/2\", 0,5 m, cámara anecoica)")
+    ax[1].plot(f, spl(far_zk), color=blue, lw=1, label="Zwikker–Kosten + fuente simple (Ω = 4π), sin desplazar")
+    ax[1].set_ylim(-10, 75)
+    ax[1].set_ylabel("SPL [dB re 20 µPa]")
     ax[1].set_xlabel("Frecuencia [Hz]")
     ax[1].set_xlim(0, 3200)
-    ax[1].legend(loc="lower left", frameon=False)
-    ax[1].set_title("Radiación: cociente campo lejano / boca (no depende de Ps ni de Zs)")
+    ax[1].legend(loc="lower right", frameon=False)
+    ax[1].set_title("Campo lejano en el eje")
     for a in ax:
-        a.axvline(0.5 * air.c / (2 * np.pi * RADIUS), color="0.6", ls=":", lw=1)
+        a.axvspan(lo, hi, color="0.92", zorder=0)
         a.grid(alpha=0.3)
-    ax[0].annotate("ka = 0,5", (0.5 * air.c / (2 * np.pi * RADIUS) + 20, 24), color="0.4", fontsize=8)
+    ax[0].annotate("banda confiable de la fuente", (lo + 20, 24), color="0.4", fontsize=8)
     fig.savefig(OUT / "tubo_103.png", dpi=130)
     plt.close(fig)
 

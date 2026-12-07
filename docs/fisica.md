@@ -60,7 +60,7 @@ Cadena ABCD: Z_e → girador Bl → Z_m → transformador Sd → (tubo) → carg
 - **Pruebas**: límite de Poiseuille y masa 4/3 (< 0,1 %); atenuación de Kirchhoff en tubo ancho (< 3 %); convenio de signo Im(k) < 0.
 - **Validación experimental**:
   - Tubo de 20,6–20,7 cm: la resonancia coincide dentro de +0,3 a +0,7 %. La amplitud y la carga en fs no concuerdan (bloqueo B1).
-  - Tubo de 1,03 m: 19 resonancias dentro de −0,58 % en promedio (máximo 2,79 %). El nivel en la boca tiene 2,4 dB RMS de error hasta 2,19 kHz y un sobrenivel sin atribuir de 7,4 dB por encima (`auditoria.md` §4.5; B7 y B8).
+  - Tubo de 1,03 m (micrófono a 30 mm de la boca): 19 resonancias, predichas en promedio un 0,58 % por debajo (máximo 2,79 %). La forma del espectro tiene un error de 2,19 dB en la banda confiable de la fuente (550–2880 Hz). El nivel absoluto no se valida, porque los dos micrófonos no son coherentes entre sí (`auditoria.md` §4.5; B8).
 
 ## 5b. Fuente de Thévenin (`models/thevenin.py`)
 

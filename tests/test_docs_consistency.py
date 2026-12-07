@@ -94,27 +94,33 @@ def test_tube_103_results_regenerate(tmp_path, monkeypatch):
 def test_tube_103_audit_numbers_match_results():
     text = (ROOT / "docs" / "auditoria.md").read_text()
     r = json.loads(TUBE_RESULTS.read_text())
-    expected = []
-    for model in ("legacy_sin_perdidas", "legacy_viscoso", "sin_perdidas", "zwikker_kosten"):
-        b = r["mouth"][model]
-        expected.append(" | ".join([_es(b["20-1500"]["rms"], 2), _es(b["550-2880"]["rms"], 2)]
-                                   + [f"{_es(b[k]['rms'], 2)} ({_signed(b[k]['bias'])})"
-                                      for k in ("200-2190", "2190-3200")]))
+    t = "550-2880"
+
+    def row(b):
+        return f"{_es(b['rms'], 2)} | {_signed(b['bias'])} | {_es(b['std'], 2)}"
+
+    expected = [row(r["mouth_plane"]["legacy_sin_perdidas"][t]), row(r["mouth_plane"]["legacy_viscoso"][t]),
+                row(r["mic_inside"]["sin_perdidas"][t]), row(r["mic_inside"]["zwikker_kosten"][t])]
+    scan = r["mic_position_scan"]
+    expected += [_es(scan["0.00"]["std"], 2), _es(scan["0.04"]["std"], 2) + " dB en 4 cm",
+                 _es(scan["0.05"]["std"], 2) + " dB; " + _es(scan["0.06"]["std"], 2) + " dB en 6 cm",
+                 _es(r["mic_inside"]["zwikker_kosten"][t]["bias"], 2) + " dB por encima",
+                 "(" + _signed(r["mouth_plane"]["zwikker_kosten"][t]["bias"]) + " dB)",
+                 _es(r["mic_inside"]["zwikker_kosten"]["20-200"]["std"], 2) + " dB"]
     for model in ("sin_perdidas", "zwikker_kosten"):
         p = r["peaks"][model]
-        expected += [_es(abs(p["mean_dHz"]), 1) + " Hz por debajo", _signed(p["mean_rel_pct"])]
+        expected += [_es(abs(p["mean_dHz"]), 1) + " Hz por debajo (" + _signed(p["mean_rel_pct"]) + " %)"]
+        f = r["far_field"][f"{model}/4pi"]
+        expected.append(" | ".join([_signed(f[b]["bias"]) for b in ("200-550", t, "2880-3200")]
+                                   + [_es(f[t]["std"], 2)]))
+    lens = [v["std"] for v in r["length_sensitivity"].values()]
     expected += [str(r["peaks"]["zwikker_kosten"]["matched"]) + " máximos",
-                 _es(r["peaks"]["zwikker_kosten"]["max_abs_rel_pct"], 2),
-                 _es(r["length_sensitivity"]["1.025"]["200-2190"]["rms"], 2),
-                 _es(r["length_sensitivity"]["1.040"]["200-2190"]["rms"], 2),
+                 _es(r["peaks"]["zwikker_kosten"]["max_abs_rel_pct"], 2) + " %",
+                 f"de {_es(min(lens), 2)} a {_es(max(lens), 2)} dB",
+                 _es(-r["ratio_far_mic"][t]["bias"], 2) + " dB por debajo",
+                 "forma de solo " + _es(r["ratio_far_mic"][t]["std"], 2) + " dB",
                  _es(r["data"]["ka_max"], 2), _es(r["data"]["f_ka_0.5"] / 1000, 2) + " kHz",
                  _es(r["data"]["plane_wave_cutoff_Hz"] / 1000, 2) + " kHz",
-                 _es(r["mouth"]["sin_perdidas"]["20-200"]["rms"], 2) + " dB sin pérdidas",
-                 _es(r["mouth"]["zwikker_kosten"]["20-200"]["rms"], 2) + " dB con Zwikker–Kosten",
                  f'{_es(r["data"]["mouth_min_20_100Hz"]["spl"], 1)} dB SPL en {r["data"]["mouth_min_20_100Hz"]["f"]:.0f} Hz']
-    for model in ("monopolo_4pi", "semiespacio_2pi_legacy"):
-        rat = r["radiation"][model]["ratio_far_mouth"]
-        expected.append(" | ".join([_signed(rat["200-2190"]["bias"]) + " dB", _signed(rat["2190-3200"]["bias"]) + " dB",
-                                    _es(rat["200-3200"]["rms"], 2) + " dB"]))
     missing = [e for e in expected if e not in text]
     assert not missing, f"auditoria.md no cita estos valores de validacion_tubo_103.json: {missing}"

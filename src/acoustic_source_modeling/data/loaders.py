@@ -4,10 +4,13 @@ Formato REW exportado (``legacy/validacion_ver10_2020/ZE_*.txt``): tres columnas
 frecuencia [Hz], |Z| [Ω], fase [°], separadas por espacios, sin encabezado.
 
 Tubo de 1,03 m (``source_data.mat``, ``measured_data.mat``, MATLAB 5.0, 17-oct-2019): vectores
-1×3200 en f = 1..3200 Hz (resolución 1 Hz, según el script que los usa). ``Ps`` y ``Zs`` son
-complejos; ``p_mouth`` y ``p_farfield`` son reales positivos. Que sean autoespectros |p|² lo
-dice el comentario del autor en ``Lossles_And_Lossly_Transmission_Line.m``; el método con que
-se obtuvieron Ps y Zs no está documentado.
+1×3200 en f = 1..3200 Hz, resolución 1 Hz. Según el enunciado del curso ("Proyecto Final - V2"):
+``Ps`` (fuerza de la fuente) y ``Zs`` (impedancia acústica de la fuente) caracterizan un driver
+de compresión SAMMI NSU-50N, medidos en tubo de impedancia por función de transferencia con
+múltiples micrófonos; ``p_mouth`` es la presión dentro del tubo, 30 mm antes de la boca
+(micrófono de 1/4"), y ``p_farfield`` la presión axial a 0,5 m en cámara anecoica (1/2").
+Que ``p_mouth`` y ``p_farfield`` sean autoespectros |p|² lo dice el comentario del script de
+2020; su calibración absoluta no está documentada.
 """
 
 from __future__ import annotations
@@ -59,7 +62,10 @@ def pc68_tube_206() -> ImpedanceMeasurement:
 
 @dataclass(frozen=True)
 class TubeMeasurement:
-    """Fuente de Thévenin (ps, zs) y presiones medidas |p| (raíz del autoespectro)."""
+    """Fuente de Thévenin (ps, zs) y presiones medidas |p| (raíz del autoespectro).
+
+    ``p_mouth``: micrófono interior, 30 mm antes de la boca (no en el plano de la boca).
+    """
 
     f: NDArray[np.float64]
     ps: NDArray[np.complex128]
