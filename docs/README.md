@@ -26,6 +26,7 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | Tubo de 1,03 m: con el micrófono a 30 mm de la boca (montaje documentado), la forma del espectro en 550–2880 Hz tiene 2,19 dB de error (3,86 dB en 2020) y las resonancias −0,58 %; nivel absoluto no validado (B8) | `experiments/validacion_tubo_103.py` | `tests/test_docs_consistency.py` | `resultados/validacion_tubo_103.json` |
 | Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
 | El generador desde configuración reproduce los bancos publicados y exige la procedencia de Bl y de los σ | `simulation/bank_builder.py`, `experiments/configs/banco_pc68.json` | `tests/test_bank_builder.py` | AcousticBeamforming, `data/source_banks/` |
+| Las unidades sorteadas no dependen de las frecuencias: el banco para filtros FIR (rejilla FFT de 48 kHz y 4096 puntos, U en complex64) tiene las mismas unidades que el de tercios de octava | `experiments/banco_fuentes.py` (`fir_config`) | `tests/test_source_bank.py::test_units_do_not_depend_on_frequency_grid`, `tests/test_bank_builder.py::test_fir_bank_reproduces_published_bank` | AcousticBeamforming, `data/source_banks/pc68_sigma_bl_306_fft4096.npz` |
 | Los números de `auditoria.md` coinciden con el JSON regenerado | — | `tests/test_docs_consistency.py` | — |
 
 ## Cómo reproducir todo

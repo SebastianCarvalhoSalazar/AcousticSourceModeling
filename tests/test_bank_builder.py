@@ -52,6 +52,26 @@ def test_builder_reproduces_published_bank():
     assert np.allclose(bank.u, np.load(SIBLING_BANK)["U"], rtol=1e-8, atol=0)
 
 
+FIR_BANK = SIBLING_BANK.with_name("pc68_sigma_bl_306_fft4096.npz")
+
+
+@pytest.mark.skipif(not FIR_BANK.exists(), reason="AcousticBeamforming no está junto a este repositorio")
+def test_fir_bank_reproduces_published_bank():
+    """El banco para filtros FIR (rejilla FFT, U en complex64) se regenera con experiments/banco_fuentes.py."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("banco_fuentes", ROOT / "experiments" / "banco_fuentes.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    cfg = mod.fir_config()
+    ref = np.load(FIR_BANK)
+    assert np.allclose(cfg["frequencies_hz"], ref["f"], rtol=0, atol=1e-9)
+    small = {**cfg, "frequencies_hz": cfg["frequencies_hz"][::60]}
+    bank, _ = build_bank(small, CONFIG.parent)
+    assert ref["U"].dtype == np.complex64
+    assert np.allclose(bank.u, ref["U"][..., ::60], rtol=1e-6, atol=0)
+
+
 @pytest.mark.parametrize("key", ["bl_provenance", "sigma_provenance"])
 def test_provenance_is_mandatory(key):
     cfg = small_config()
