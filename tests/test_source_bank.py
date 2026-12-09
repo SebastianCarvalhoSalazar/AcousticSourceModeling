@@ -34,3 +34,12 @@ def test_bl_variation_scales_mass_controlled_output():
     b = generate_source_bank(TS, COIL, AIR, np.array([1000.0]), 50, 16, {"bl": 0.05}, seed=1)
     rel = np.abs(b.gains[..., 0]).std()
     assert 0.02 < rel < 0.08
+
+
+def test_units_do_not_depend_on_frequency_grid():
+    """Con la misma semilla, las unidades sorteadas no dependen de las frecuencias pedidas: un banco
+    en la rejilla de una FFT (filtros FIR) contiene los mismos altavoces que el de tercios de octava."""
+    sig = {"bl": 0.3, "re": 0.01, "mms": 0.05, "cms": 0.07, "rms": 0.07}
+    a = generate_source_bank(TS, COIL, AIR, np.array([125.0, 1000.0]), 3, 4, sig, seed=7)
+    b = generate_source_bank(TS, COIL, AIR, np.array([60.0, 125.0, 500.0, 1000.0]), 3, 4, sig, seed=7)
+    assert np.array_equal(a.u[..., 0], b.u[..., 1]) and np.array_equal(a.u[..., 1], b.u[..., 3])

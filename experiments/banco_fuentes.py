@@ -7,6 +7,13 @@ Nominal: PC68-4 con bobina LR2 ajustada a la medición REW al aire libre (Bl fij
 masa añadida). Escenarios de variabilidad (bloqueo B2): σ_Bl ∈ {2, 5, 10, 30,6} %, con los σ de
 la tesis para Re, Mms, Cms y Rms. Todos los σ son supuestos sin verificar (docs/auditoria.md §6).
 
+Banco para filtros FIR (``pc68_sigma_bl_306_fft4096.npz``): el mismo escenario σ_Bl = 30,6 % y la
+misma semilla, es decir, las mismas unidades que ``pc68_sigma_bl_306.npz``, en la rejilla de una FFT
+de 4096 puntos a 48 kHz (Δf = 11,72 Hz) entre 20 Hz y 4000·√2 Hz = 5657 Hz: la banda de control de
+125 Hz a 4 kHz en tercios de octava más un tercio de octava de transición a cada lado, y por
+debajo hasta 20 Hz para evaluar la excursión fuera de banda. U se guarda en complex64 (7 cifras
+significativas, muy por encima de la exactitud del modelo) para que el archivo pese ~7 MB y no ~14 MB.
+
 Uso: python experiments/banco_fuentes.py [directorio_salida]
      (por defecto ../AcousticBeamforming/data/source_banks)
 """
@@ -15,6 +22,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +35,7 @@ from acoustic_source_modeling.simulation.bank_builder import build_bank  # noqa:
 CONFIG = ROOT / "experiments" / "configs" / "banco_pc68.json"
 SIGMA_BL = (0.02, 0.05, 0.10, 0.306)
 SEED = 2026
+FIR_FS, FIR_NFFT, FIR_F_MIN, FIR_F_MAX = 48000.0, 4096, 20.0, 4000.0 * 2**0.5
 
 
 def configs() -> dict[str, dict]:
@@ -40,6 +49,19 @@ def configs() -> dict[str, dict]:
     return out
 
 
+def fir_frequencies() -> list[float]:
+    """Bins k·fs/N de la FFT con F_MIN ≤ f ≤ F_MAX."""
+    df = FIR_FS / FIR_NFFT
+    k = np.arange(int(np.ceil(FIR_F_MIN / df)), int(np.floor(FIR_F_MAX / df)) + 1)
+    return (k * df).tolist()
+
+
+def fir_config() -> dict:
+    cfg = configs()["pc68_sigma_bl_306.npz"]
+    return {**cfg, "frequencies_hz": fir_frequencies(),
+            "notes": cfg["notes"] + f"; rejilla FFT {FIR_FS:g} Hz / {FIR_NFFT} puntos para filtros FIR; U en complex64"}
+
+
 def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name, cfg in configs().items():
@@ -48,6 +70,10 @@ def main(out: Path) -> None:
         g = bank.gains
         print(f"{name}: σ_Bl={cfg['sigma_rel']['bl']:.3f}  |g| std en 1 kHz = {np.abs(g[..., 9]).std():.3f}, "
               f"fase std = {np.degrees(np.angle(g[..., 0])).std():.1f}° en 125 Hz")
+    bank, _ = build_bank(fir_config(), CONFIG.parent)
+    bank = replace(bank, u=bank.u.astype(np.complex64))
+    bank.save(out / "pc68_sigma_bl_306_fft4096.npz")
+    print(f"pc68_sigma_bl_306_fft4096.npz: {bank.f.size} frecuencias, {bank.f[0]:.2f}–{bank.f[-1]:.2f} Hz")
 
 
 if __name__ == "__main__":
