@@ -1,0 +1,16 @@
+{
+  "impedance_file": "../../legacy/validacion_ver10_2020/ZE_Aire_Libre_5gr.txt",
+  "fit": {"band_hz": [10, 20000], "points": 400, "coil": "lr2"},
+  "initial": {"re": 3.8, "bl": 2.579, "mms": 0.00216, "cms": 0.000873, "rms": 0.55, "sd": 0.00212, "le": 0.000304},
+  "name": "PC68-4",
+  "bl_provenance": "método de masa añadida, 5 g (REW, Matriz_Total.m, 2020)",
+  "temperature_c": 20.0,
+  "frequencies_hz": [125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000],
+  "n_arrays": 120,
+  "n_sources": 16,
+  "seed": 2046,
+  "vg": 2.83,
+  "sigma_rel": {"bl": 0.02, "re": 0.0073, "mms": 0.0512, "cms": 0.0757, "rms": 0.0747},
+  "sigma_provenance": "σ de Re, Mms, Cms y Rms de la tesis, sin verificar (bloqueo B2); σ_Bl barrido",
+  "output": "pc68_sigma_bl_020.npz"
+}
