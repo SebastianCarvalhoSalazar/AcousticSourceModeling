@@ -9,7 +9,7 @@
 | [`plan_datos_externos.md`](plan_datos_externos.md) | Plan y estado de las verificaciones con datos publicados de otros altavoces (catálogo de 2–4", V1–V4) |
 | [`integracion.md`](integracion.md) | Contrato `.npz` con AcousticBeamforming (idéntico en ambos repositorios) |
 | [`referencias.md`](referencias.md) | Bibliografía con estado de verificación (idéntico en ambos repositorios) |
-| [`resultados/`](resultados/) | Salidas de `experiments/validacion_pc68.py` y `experiments/validacion_tubo_103.py` (JSON y figuras) |
+| [`resultados/`](resultados/) | Salidas de los scripts de `experiments/` (JSON y figuras) |
 | [`../legacy/validacion_2026/VALIDACION.md`](../legacy/validacion_2026/VALIDACION.md) | Validación del código MATLAB original en Octave |
 
 ## Matriz de trazabilidad
@@ -26,6 +26,7 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | Python reproduce `Lossles_And_Lossly_Transmission_Line.m` (diferencia < 10⁻¹¹ dB) | `models/thevenin.py`, `experiments/validacion_tubo_103.py` | `tests/test_tubo_103.py` | `tests/golden/legacy_tubo_103.csv` (Octave) |
 | Tubo de 1,03 m: con el micrófono a 30 mm de la boca (montaje documentado), la forma del espectro en 550–2880 Hz tiene 2,19 dB de error (3,86 dB en 2020) y las resonancias −0,58 %; nivel absoluto no validado (B8) | `experiments/validacion_tubo_103.py` | `tests/test_docs_consistency.py` | `resultados/validacion_tubo_103.json` |
 | 9 de 57 comprobaciones de coherencia interna de 13 fichas técnicas de 2–4" no cumplen la tolerancia de redondeo (V1) | `experiments/coherencia_fichas.py`, `data/external/catalogo_2a4.csv` | `tests/test_datos_externos.py` | `resultados/coherencia_fichas.json` |
+| El modelo TS + LR2 ajusta las impedancias publicadas de PC68-4, PC83-4 y PS95-8 con error relativo RMS de \|Z\| de 3,00, 2,59 y 2,17 % (< 5 %, V2) | `experiments/ajuste_impedancias.py`, `data/loaders.py::parse_zma` | `tests/test_datos_externos.py` | `resultados/ajuste_impedancias.json` |
 | `PC68-4_dats.txt` es el ZMA oficial de Dayton Audio, no una curva digitalizada | `docs/datos.md` | `tests/test_datos_externos.py` | SHA-256 |
 | Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
 | El generador desde configuración reproduce los bancos publicados y exige la procedencia de Bl y de los σ | `simulation/bank_builder.py`, `experiments/configs/banco_pc68.json` | `tests/test_bank_builder.py` | AcousticBeamforming, `data/source_banks/` |
@@ -39,6 +40,8 @@ python -m pip install -e ".[dev]"
 python -m pytest -q                                   # incluye la regeneración del JSON de resultados
 python experiments/validacion_pc68.py                 # docs/resultados/
 python experiments/validacion_tubo_103.py             # docs/resultados/ (tubo de 1,03 m)
+python experiments/coherencia_fichas.py               # docs/resultados/ (V1)
+python experiments/ajuste_impedancias.py              # docs/resultados/ (V2; descarga 2 paquetes de Dayton)
 python experiments/banco_fuentes.py                   # ../AcousticBeamforming/data/source_banks/
 python -m acoustic_source_modeling.simulation.bank_builder config.json   # banco para otro altavoz o geometría
 octave --no-gui legacy/validacion_2026/pruebas_fisicas.m   # validación del código original

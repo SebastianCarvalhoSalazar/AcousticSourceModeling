@@ -40,8 +40,11 @@ class FitResult:
 
 
 def fit_free_air(f: NDArray[np.float64], z: NDArray[np.complex128], ts0: TSParameters,
-                 coil: str = "lr2") -> FitResult:
-    """Ajusta Re, Mms, Cms, Rms y la bobina con Bl fijo en ``ts0.bl``."""
+                 coil: str = "lr2", fix_re: bool = False) -> FitResult:
+    """Ajusta Re, Mms, Cms, Rms y la bobina con Bl fijo en ``ts0.bl``.
+
+    Con ``fix_re`` también Re queda fijo en ``ts0.re`` (p. ej., la resistencia en continua medida).
+    """
     w = 2 * np.pi * np.asarray(f, dtype=float)
     z = np.asarray(z)
     if coil == "lr2":
@@ -56,11 +59,15 @@ def fit_free_air(f: NDArray[np.float64], z: NDArray[np.complex128], ts0: TSParam
         c: VoiceCoilModel = LR2(p[4], p[5], p[6]) if coil == "lr2" else IdealInductor(p[4])
         return ts, c
 
+    def full(logp: NDArray[np.float64]) -> NDArray[np.float64]:
+        return np.exp(np.concatenate([[np.log(ts0.re)], logp])) if fix_re else np.exp(logp)
+
     def resid(logp: NDArray[np.float64]) -> NDArray[np.float64]:
-        ts, c = build(np.exp(logp))
+        ts, c = build(full(logp))
         e = (free_air_impedance(ts, c, w) - z) / np.abs(z)
         return np.concatenate([e.real, e.imag])
 
-    sol = least_squares(resid, np.log(x0), method="trf", x_scale="jac", max_nfev=5000)
-    ts, c = build(np.exp(sol.x))
+    start = np.log(x0[1:] if fix_re else x0)
+    sol = least_squares(resid, start, method="trf", x_scale="jac", max_nfev=5000)
+    ts, c = build(full(sol.x))
     return FitResult(ts=ts, coil=c, cost=float(sol.cost), success=bool(sol.success), n_points=len(w))

@@ -6,6 +6,9 @@
 3. Las cifras de la tabla de V1 en docs/plan_datos_externos.md salen de ese JSON.
 4. El archivo de impedancia del PC68-4 del legacy es el ZMA oficial de Dayton Audio (hash
    registrado en docs/datos.md).
+5. El lector ZMA y la verificación V2: el JSON se regenera (el PC68-4 siempre; PC83-4 y PS95-8
+   solo si sus paquetes están en data/external/descargas/, que no se guardan) y las cifras de la
+   tabla de V2 salen de ese JSON.
 """
 
 import csv
@@ -16,6 +19,9 @@ import math
 import re
 from datetime import date
 from pathlib import Path
+
+import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "external" / "catalogo_2a4.csv"
@@ -51,8 +57,8 @@ def test_catalog_is_traceable():
             assert r["xmax_definicion"], r["id"]
 
 
-def _load_experiment():
-    spec = importlib.util.spec_from_file_location("coherencia_fichas", ROOT / "experiments" / "coherencia_fichas.py")
+def _load_experiment(name: str = "coherencia_fichas"):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "experiments" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -91,3 +97,53 @@ def test_legacy_pc68_impedance_is_dayton_zma():
     assert digest == "06952757663bf83ed2e17eba0a39a60f942cbf9ac91496a233b86a5af2103e53"
     text = (ROOT / "docs" / "datos.md").read_text(encoding="utf-8")
     assert f"`{digest[:8]}…{digest[-7:]}`" in text
+
+
+V2 = ROOT / "docs" / "resultados" / "ajuste_impedancias.json"
+
+
+def test_zma_parser():
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from acoustic_source_modeling.data.loaders import parse_zma, pc68_dayton_zma
+
+    m = pc68_dayton_zma()
+    assert len(m.f) == 344 and m.f[0] == 1.029 and m.f[-1] == 20642.546
+    assert np.isclose(abs(m.z[0]), 3.850) and np.isclose(np.angle(m.z[0], deg=True), -1.043)
+    t = parse_zma("* comentario\r\n\r\n10\t4.0\t0\r\n20\t5.0\t90\r\n", "x")
+    assert np.allclose(t.f, [10, 20]) and np.allclose(t.z, [4.0, 5.0j])
+    with pytest.raises(ValueError):
+        parse_zma("20 4 0\n10 4 0\n", "desordenado")
+    with pytest.raises(ValueError):
+        parse_zma("* solo comentarios\n", "vacío")
+
+
+def test_v2_results_regenerate():
+    mod = _load_experiment("ajuste_impedancias")
+    ref = json.loads(V2.read_text(encoding="utf-8"))
+    ids = ["dayton_pc68-4"] + [d for d in ("dayton_pc83-4", "dayton_ps95-8")
+                               if (mod.DOWNLOADS / f"{d}_data.zip").exists()]
+    for d in ids:
+        new = json.loads(json.dumps(mod.analyze(d, download=False)))
+        assert new == ref["drivers"][d], d
+    assert all(v["passes_criterion"] == (v["lr2"]["fit_band"]["rms_pct"] < 5) for v in ref["drivers"].values())
+
+
+def test_v2_table_matches_results():
+    text = (ROOT / "docs" / "plan_datos_externos.md").read_text(encoding="utf-8")
+    r = json.loads(V2.read_text(encoding="utf-8"))
+    names = {"dayton_pc68-4": "PC68-4", "dayton_pc83-4": "PC83-4", "dayton_ps95-8": "PS95-8"}
+
+    def es(x):
+        return f"{x:.2f}".replace(".", ",")
+
+    for k, v in r["drivers"].items():
+        lr2 = v["lr2"]["fit_band"]
+        f = lr2["f_max_Hz"]
+        f_txt = f"{f / 1000:.1f} kHz".replace(".", ",") if f >= 1000 else f"{f:.0f} Hz"
+        row = (f"| {names[k]} | {es(v['dats_params_ideal_inductor']['rms_pct'])} | "
+               f"{es(v['ideal']['fit_band']['rms_pct'])} | **{es(lr2['rms_pct'])}** "
+               f"({es(lr2['max_abs_pct'])} a {f_txt}) | {es(v['lr2']['holdout_test_2-20kHz']['rms_pct'])} | "
+               f"{es(v['lr2_re_fixed_dats']['fit_band']['rms_pct'])} | "
+               f"{'Cumple' if v['passes_criterion'] else 'No cumple'} |")
+        assert row in text, row

@@ -55,6 +55,8 @@ Error RMS de |Z| [Ω]. Fuente: `docs/resultados/validacion_pc68.json`, generado 
 
 Conclusión: el error de alta frecuencia de la tesis no es "no lineal". Un modelo lineal de pérdidas en la bobina lo reduce de 12,8 Ω a 0,43 Ω fuera de la muestra de ajuste. Con el ajuste de banda completa, el LR2 da Re = 4,88 Ω (REW: 4,73 Ω), L1 = 0,058 mH, L2 = 0,121 mH, R2 = 5,07 Ω, fs = 115,3 Hz y Qts = 0,846 (REW: 0,806).
 
+**Generalización (verificación V2, [`plan_datos_externos.md`](plan_datos_externos.md)).** Con las impedancias publicadas por Dayton Audio para el PC68-4, el PC83-4 y el PS95-8, el LR2 ajustado en 10 Hz–20 kHz da un error relativo RMS de |Z| de 3,00, 2,59 y 2,17 % (criterio: < 5 %), frente a 10,8–12,2 % con el inductor ideal. Fuera de muestra (2–20 kHz) da 8,03, 5,14 y 2,76 %. El ajuste con Re libre sobrestima Re en 2,5–5,4 % respecto de la resistencia en continua; con Re fijo el error sube poco (2,35–3,76 %). El Re = 4,88 Ω de esta sección tiene el mismo sesgo.
+
 **Pendiente:** el Peerless TA6FD00-04, que es el altavoz de las simulaciones, no tiene medición de impedancia. Sus parámetros LR2 no se pueden obtener y se sigue usando Le ideal (datasheet). Ver bloqueo B4.
 
 ### 4.2 Masa de aire y carga trasera (E4)

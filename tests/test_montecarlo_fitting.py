@@ -28,3 +28,14 @@ def test_fit_recovers_synthetic_lr2():
     for k in ("re", "mms", "cms", "rms"):
         assert np.isclose(getattr(r.ts, k), getattr(NOM, k), rtol=0.01), k
     assert np.isclose(r.coil.r2, 5.0, rtol=0.05)
+
+
+def test_fit_with_fixed_re_keeps_re():
+    f = np.geomspace(10, 20000, 400)
+    coil = LR2(l1=6e-5, l2=1.2e-4, r2=5.0)
+    z = free_air_impedance(NOM, coil, 2 * np.pi * f)
+    start = TSParameters(re=NOM.re, bl=NOM.bl, mms=2.0e-3, cms=1.0e-3, rms=0.5, sd=NOM.sd, le=3e-4)
+    r = fit_free_air(f, z, start, "lr2", fix_re=True)
+    assert r.success and r.ts.re == NOM.re
+    for k in ("mms", "cms", "rms"):
+        assert np.isclose(getattr(r.ts, k), getattr(NOM, k), rtol=0.01), k
