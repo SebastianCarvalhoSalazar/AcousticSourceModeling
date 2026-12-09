@@ -170,8 +170,8 @@ def main() -> dict:
         fa, tu = fa.band(10, 20000), tu.band(10, 20000)
         z_leg, z_t, z_no_tube = z_leg[b], z_t[b], z_no_tube[b]
         plot_impedance([("Medición REW (aire libre)", fa.f, fa.z),
-                        ("Legacy: Re=3.8, Le ideal", fa.f, z_leg),
-                        ("LR2 ajustado", fa.f, free_air_impedance(lr2.ts, lr2.coil, 2 * np.pi * fa.f))],
+                        ("LR2 ajustado", fa.f, free_air_impedance(lr2.ts, lr2.coil, 2 * np.pi * fa.f)),
+                        ("Legacy: Re=3.8, Le ideal", fa.f, z_leg)],
                        OUT / "pc68_aire_libre.png", "Dayton PC68-4, aire libre")
         plot_impedance([("Medición REW (tubo 20,6 cm)", tu.f, tu.z),
                         ("LR2 + tubo ZK (predicción)", tu.f, z_t),
