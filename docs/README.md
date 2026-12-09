@@ -28,6 +28,7 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | 9 de 57 comprobaciones de coherencia interna de 13 fichas técnicas de 2–4" no cumplen la tolerancia de redondeo (V1) | `experiments/coherencia_fichas.py`, `data/external/catalogo_2a4.csv` | `tests/test_datos_externos.py` | `resultados/coherencia_fichas.json` |
 | El modelo TS + LR2 ajusta las impedancias publicadas de PC68-4, PC83-4 y PS95-8 con error relativo RMS de \|Z\| de 3,00, 2,59 y 2,17 % (< 5 %, V2) | `experiments/ajuste_impedancias.py`, `data/loaders.py::parse_zma` | `tests/test_datos_externos.py` | `resultados/ajuste_impedancias.json` |
 | La tabla de σ de la tesis (Fig. 31), origen de `LEGACY_SIGMA_REL`, es internamente incoherente: σ_Bl = 30,6 % exige σ_Qes ≈ 61 % y la tabla da 7,77 % (V3; B2 sigue abierto) | `experiments/tabla_sigma_tesis.py` | `tests/test_datos_externos.py` | `resultados/tabla_sigma_tesis.json` |
+| Con otros altavoces el contraste del arreglo no cambia y el nivel en graves sí (V4) | `experiments/bancos_v4.py` | `tests/test_bank_builder.py` | AcousticBeamforming, `results/altavoces_v4.json` (`docs/auditoria.md` §2f) |
 | `PC68-4_dats.txt` es el ZMA oficial de Dayton Audio, no una curva digitalizada | `docs/datos.md` | `tests/test_datos_externos.py` | SHA-256 |
 | Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
 | El generador desde configuración reproduce los bancos publicados y exige la procedencia de Bl y de los σ | `simulation/bank_builder.py`, `experiments/configs/banco_pc68.json` | `tests/test_bank_builder.py` | AcousticBeamforming, `data/source_banks/` |
@@ -45,6 +46,7 @@ python experiments/coherencia_fichas.py               # docs/resultados/ (V1)
 python experiments/ajuste_impedancias.py              # docs/resultados/ (V2; descarga 2 paquetes de Dayton)
 python experiments/tabla_sigma_tesis.py               # docs/resultados/ (V3: tabla de σ de la tesis)
 python experiments/banco_fuentes.py                   # ../AcousticBeamforming/data/source_banks/
+python experiments/bancos_v4.py                       # ídem, bancos de V4 (PC68-4, PC83-4, PS95-8 de Dayton)
 python -m acoustic_source_modeling.simulation.bank_builder config.json   # banco para otro altavoz o geometría
 octave --no-gui legacy/validacion_2026/pruebas_fisicas.m   # validación del código original
 ```

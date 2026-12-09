@@ -72,7 +72,7 @@ los necesita.
 | 1 | Catálogo `data/external/catalogo_2a4.csv`: fabricante, modelo, tamaño, URL, fecha, tipo de fuente (A/B/C), qué datos hay (TS, impedancia con o sin fase, Xmax y su definición, montaje, método) | Primera versión (2026-12-09): 13 altavoces de 4 fabricantes (Dayton Audio, SB Acoustics, Tang Band, Visaton), todos de clase A |
 | 2 | Descarga con procedencia (hash, términos de uso) | Hashes registrados en el catálogo; términos de uso sin revisar (no se guardan los archivos) |
 | 3 | Ingesta: lector de archivos de impedancia con pruebas; esquema común de parámetros con unidades | Lector ZMA hecho (`data/loaders.py::parse_zma`, con pruebas). El esquema común queda para cuando haya otro formato |
-| 4 | Verificaciones V1–V4 | V1 y V2 hechas (resultados abajo); V3: análisis de la tabla de la tesis hecho (abajo), sin fuentes que den σ de Bl verificable; V4 pendiente |
+| 4 | Verificaciones V1–V4 | V1, V2 y V4 hechas (resultados abajo); V3: análisis de la tabla de la tesis hecho (abajo), sin fuentes que den σ de Bl verificable |
 | 5 | Reporte: sección nueva en `auditoria.md`; actualizar B2 si hay σ medidos | Pendiente |
 
 ## Límites asumidos
@@ -107,6 +107,24 @@ los necesita.
   disponibles "a pedido al autor". No cierra B2: son otros altavoces.
 - **Laurin y Reichard (2008)**: `www.aes.org` responde 403 a los accesos automáticos. Sigue
   pendiente que el autor consiga el texto.
+
+## V4: el diseño de arreglo con otros altavoces
+
+`experiments/bancos_v4.py` genera, con la misma ruta que los bancos del proyecto, un banco para
+cada altavoz que pasó V2 (PC68-4, PC83-4 y PS95-8, ajustados a las impedancias de Dayton), con
+los mismos σ que `pc68_sigma_bl_306` y la misma semilla; Sd es el de la ficha. AcousticBeamforming
+(`experiments/altavoces_v4.py`, `docs/auditoria.md` §2f) diseña con cada uno el arreglo de
+`diseno_pc68_xmax.json` con el Xmax de su ficha. Los dibujos de las fichas fijan qué separaciones
+son posibles: el PC68-4 mide 68 mm de ancho exterior, el PC83-4 83 mm y el PS95-8 Ø 98,2 mm, que no
+cabe con los 89 mm del proyecto; por eso se comparan 89 y 100 mm.
+
+Resultados (d = 100 mm): el contraste a 1 kHz es el mismo con los cuatro bancos (16,42–16,43 dB);
+lo fija la geometría (con 89 mm, 15,51 dB, y aliasing desde 1928 Hz en vez de 1716 Hz). El nivel
+máximo que permite Xmax a 160 Hz es 4,42 dB mayor con el PC83-4 y 5,53 dB mayor con el PS95-8 que
+con el PC68-4, y a 125 Hz ninguno se acerca a 1 Pa. La unidad del PC68-4 medida por el proyecto
+necesita 2,47 dB más tensión que la de Dayton para el mismo nivel, por sus Re y Mms mayores.
+Lectura: con σ iguales, elegir otro altavoz de este tamaño cambia el nivel en graves y la
+separación posible, no el contraste. No es una validación: no hay umbral.
 
 ## V3: la tabla de σ de la tesis (`experiments/tabla_sigma_tesis.py` → `resultados/tabla_sigma_tesis.json`)
 
