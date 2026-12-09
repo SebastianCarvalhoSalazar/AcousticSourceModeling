@@ -1,0 +1,119 @@
+{
+  "source": "Tesis 2020, Fig. 31 (captura del autor, 2026-12-09); atribuida a Laurin y Reichard (2008)",
+  "relative_sigma_recomputed_pct": {
+    "Fs": 2.7,
+    "Fd": 3.21,
+    "Mms": 5.12,
+    "k": 7.49,
+    "Cms": 7.58,
+    "Vas": 7.57,
+    "tau": 7.42,
+    "Rm": 7.95,
+    "Rms_wm_Qes": 7.47,
+    "Re": 0.73,
+    "Zmax": 42.85,
+    "Bl": 30.59,
+    "Qms": 8.36,
+    "Qes": 7.77,
+    "QD": 6.9,
+    "Qts": 7.38
+  },
+  "relative_sigma_published_pct": {
+    "Fs": 2.7,
+    "Fd": 3.21,
+    "Mms": 5.12,
+    "k": 7.49,
+    "Cms": 7.57,
+    "Vas": 7.57,
+    "tau": 7.42,
+    "Rm": 7.95,
+    "Rms_wm_Qes": 7.47,
+    "Re": 0.73,
+    "Zmax": 42.9,
+    "Bl": 30.6,
+    "Qms": 8.36,
+    "Qes": 7.77,
+    "QD": 6.89,
+    "Qts": 7.38
+  },
+  "means": {
+    "fs": {
+      "relation": "1/(2π√(Mms·Cms))",
+      "published": 48.08,
+      "computed": 48.047,
+      "rel_dev_pct": -0.07
+    },
+    "k": {
+      "relation": "1/Cms",
+      "published": 1440.0,
+      "computed": 1432.7,
+      "rel_dev_pct": -0.51
+    },
+    "vas": {
+      "relation": "γP0·Sd²·Cms",
+      "published": 0.02129,
+      "computed": 0.021216,
+      "rel_dev_pct": -0.35
+    },
+    "rm": {
+      "relation": "2π·fs·Mms/Qms",
+      "published": 0.7377,
+      "computed": 0.73422,
+      "rel_dev_pct": -0.47
+    },
+    "rms_wm_qes": {
+      "relation": "2π·fs·Mms/Qes (fórmula de la tabla; físicamente Rms usa Qms)",
+      "published": 0.6986,
+      "computed": 0.69582,
+      "rel_dev_pct": -0.4
+    },
+    "tau": {
+      "relation": "2·Mms/Rm (hipótesis: constante de decaimiento)",
+      "published": 0.04281,
+      "computed": 0.042619,
+      "rel_dev_pct": -0.45
+    },
+    "qts": {
+      "relation": "Qms·Qes/(Qms+Qes)",
+      "published": 3.318,
+      "computed": 3.3209,
+      "rel_dev_pct": 0.09
+    },
+    "zmax": {
+      "relation": "Re + Bl²/Rm",
+      "published": 58.41,
+      "computed": 54.335,
+      "rel_dev_pct": -6.98
+    },
+    "bl_from_zmax": {
+      "relation": "√((Zmax − Re)·Rm)",
+      "published": 5.944,
+      "computed": 6.1917,
+      "rel_dev_pct": 4.17
+    },
+    "qes_from_bl": {
+      "relation": "2π·fs·Mms·Re/Bl²",
+      "published": 6.825,
+      "computed": 0.86575,
+      "rel_dev_pct": -87.32
+    },
+    "qes_from_zmax": {
+      "relation": "Qms·Re/(Zmax − Re)",
+      "published": 6.825,
+      "computed": 0.80164,
+      "rel_dev_pct": -88.25
+    }
+  },
+  "sigmas": {
+    "method": "Monte Carlo, normales independientes, n = 200000, semilla 0",
+    "qes_implied_by_sigma_bl_pct": 74.1,
+    "qes_published_pct": 7.77,
+    "zmax_implied_by_sigma_bl_pct": 54.1,
+    "zmax_published_pct": 42.9,
+    "bl_implied_by_sigma_zmax_pct": 25.0,
+    "bl_published_pct": 30.6,
+    "qes_first_order_pct": 61.3,
+    "bl_first_order_from_qes_pct": 3.1,
+    "bl_first_order_from_zmax_pct": 24.4
+  }
+}

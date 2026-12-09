@@ -72,7 +72,7 @@ los necesita.
 | 1 | Catálogo `data/external/catalogo_2a4.csv`: fabricante, modelo, tamaño, URL, fecha, tipo de fuente (A/B/C), qué datos hay (TS, impedancia con o sin fase, Xmax y su definición, montaje, método) | Primera versión (2026-12-09): 13 altavoces de 4 fabricantes (Dayton Audio, SB Acoustics, Tang Band, Visaton), todos de clase A |
 | 2 | Descarga con procedencia (hash, términos de uso) | Hashes registrados en el catálogo; términos de uso sin revisar (no se guardan los archivos) |
 | 3 | Ingesta: lector de archivos de impedancia con pruebas; esquema común de parámetros con unidades | Lector ZMA hecho (`data/loaders.py::parse_zma`, con pruebas). El esquema común queda para cuando haya otro formato |
-| 4 | Verificaciones V1–V4 | V1 y V2 hechas (resultados abajo); V3 sin fuentes con σ de Bl; V4 pendiente |
+| 4 | Verificaciones V1–V4 | V1 y V2 hechas (resultados abajo); V3: análisis de la tabla de la tesis hecho (abajo), sin fuentes que den σ de Bl verificable; V4 pendiente |
 | 5 | Reporte: sección nueva en `auditoria.md`; actualizar B2 si hay σ medidos | Pendiente |
 
 ## Límites asumidos
@@ -107,6 +107,46 @@ los necesita.
   disponibles "a pedido al autor". No cierra B2: son otros altavoces.
 - **Laurin y Reichard (2008)**: `www.aes.org` responde 403 a los accesos automáticos. Sigue
   pendiente que el autor consiga el texto.
+
+## V3: la tabla de σ de la tesis (`experiments/tabla_sigma_tesis.py` → `resultados/tabla_sigma_tesis.json`)
+
+La Fig. 31 de la tesis ("Valores promedio y su variación estadística de los 20 altavoces medidos"),
+vista en una captura aportada por el autor el 2026-12-09, es la fuente directa de
+`LEGACY_SIGMA_REL`: Bl 30,6 %, Re 0,73 %, Mms 5,12 %, Cms 7,57 % y Rms 7,47 % coinciden con sus
+filas. Para Rms la tesis tomó la fila "Rms = ω·m/Qes" (7,47 %), cuya fórmula usa Qes donde
+físicamente va Qms; la fila Rm (7,95 %) es la que cumple Rm = 2π·fs·Mms/Qms. La tesis atribuye los
+datos a Laurin y Reichard (2008), cuyo texto no se ha podido leer: no se sabe si la tabla coincide
+con el artículo. Se transcribió en el script; la captura no se guarda.
+
+El altavoz de la tabla tiene Sd = 146,38 cm², fs = 48,08 Hz y Xmax = 5 mm: no es el PC68-4
+(Sd = 21,2 cm²) ni el Peerless de la tesis. Usar sus σ para el PC68-4 ya era un supuesto de
+transferencia.
+
+**Promedios.** fs = 1/(2π√(Mms·Cms)), k = 1/Cms, Vas = ρc²·Sd²·Cms, Rm = 2π·fs·Mms/Qms y
+Qts = Qms·Qes/(Qms + Qes) se cumplen dentro de 0,51 %. |Zmax| = Re + Bl²/Rm (−6,98 %) y
+Bl = √((|Zmax| − Re)·Rm) (+4,17 %) se desvían algo más, lo esperable al promediar cantidades no
+lineales con tanta dispersión. Pero **Qes no es coherente con Bl**: 2π·fs·Mms·Re/Bl² da 0,866 y
+Qms·Re/(|Zmax| − Re) da 0,802, frente a los 6,825 publicados (−87 %). En consecuencia Qts = 3,318
+tampoco lo es.
+
+**Dispersiones** (normales independientes; la tabla no da correlaciones):
+
+| Relación | Implicado por la tabla | Publicado |
+|---|---|---|
+| σ de Qes que implica σ_Bl = 30,6 % | 61,3 % (primer orden); 74,1 % (dispersión robusta, Monte Carlo) | 7,77 % |
+| σ de \|Zmax\| que implica σ_Bl = 30,6 % | 54,1 % (Monte Carlo) | 42,9 % |
+| σ de Bl que implica σ de \|Zmax\| = 42,9 % | 24,4 % (primer orden); 25,0 % (Monte Carlo) | 30,6 % |
+| σ de Bl que haría falta para σ de Qes = 7,77 % | 3,1 % (primer orden) | 30,6 % |
+
+Lectura: la tabla contiene dos bloques incompatibles entre sí. Bl y |Zmax| son coherentes entre
+ellos (Bl parece derivado de |Zmax|) y dan σ_Bl ≈ 25–31 %; Qes y Qts tienen dispersiones de
+7–8 %, que solo son posibles con σ_Bl ≈ 3 %. Una variación de |Zmax| de 42,9 % con Re al 0,73 % y
+Qms al 8,36 % exige que Bl² varíe en torno al 49 %; si los Qes publicados fueran correctos,
+|Zmax| − Re = Re·Qms/Qes variaría alrededor de 11 %. Sin el artículo no se puede saber qué bloque
+es el correcto (puede haber un error en el artículo, en la transcripción de la tesis o en la
+medición de |Zmax|). **B2 sigue abierto**, y el intervalo de σ_Bl que es compatible con alguna
+lectura de la tabla, ≈ 3–31 %, coincide con el barrido de sensibilidad propuesto en
+`auditoria.md` (2–30 %).
 
 ## Resultados de V2 (`experiments/ajuste_impedancias.py` → `resultados/ajuste_impedancias.json`)
 

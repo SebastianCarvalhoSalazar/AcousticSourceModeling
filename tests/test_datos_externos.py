@@ -9,6 +9,8 @@
 5. El lector ZMA y la verificación V2: el JSON se regenera (el PC68-4 siempre; PC83-4 y PS95-8
    solo si sus paquetes están en data/external/descargas/, que no se guardan) y las cifras de la
    tabla de V2 salen de ese JSON.
+6. La tabla de σ de la tesis (Fig. 31): sus filas son las de LEGACY_SIGMA_REL, el JSON se regenera y
+   las cifras del análisis de V3 salen de él.
 """
 
 import csv
@@ -147,3 +149,39 @@ def test_v2_table_matches_results():
                f"{es(v['lr2_re_fixed_dats']['fit_band']['rms_pct'])} | "
                f"{'Cumple' if v['passes_criterion'] else 'No cumple'} |")
         assert row in text, row
+
+
+V3 = ROOT / "docs" / "resultados" / "tabla_sigma_tesis.json"
+
+
+def test_v3_thesis_table(tmp_path):
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from acoustic_source_modeling.simulation.montecarlo import LEGACY_SIGMA_REL
+
+    mod = _load_experiment("tabla_sigma_tesis")
+    pub = mod.PUBLISHED_REL_PCT
+    rows = {"bl": "Bl", "re": "Re", "mms": "Mms", "cms": "Cms", "rms": "Rms_wm_Qes"}
+    assert {k: round(100 * v, 2) for k, v in LEGACY_SIGMA_REL.items()} == {k: pub[r] for k, r in rows.items()}
+    new = mod.main(tmp_path / "v3.json")
+    ref = json.loads(V3.read_text(encoding="utf-8"))
+    assert new == ref
+    for k, v in pub.items():  # σ/promedio, con media unidad de la última cifra publicada
+        tol = (0.05 if v >= 10 else 0.005) + 0.006  # la tabla da 3 cifras significativas
+        assert abs(ref["relative_sigma_recomputed_pct"][k] - v) <= tol, k
+    text = (ROOT / "docs" / "plan_datos_externos.md").read_text(encoding="utf-8")
+    sg, mn = ref["sigmas"], ref["means"]
+
+    def es(x, nd=1):
+        return f"{x:.{nd}f}".replace(".", ",")
+
+    for t in (f"{es(sg['qes_first_order_pct'])} % (primer orden); {es(sg['qes_implied_by_sigma_bl_pct'])} %",
+              f"{es(sg['zmax_implied_by_sigma_bl_pct'])} % (Monte Carlo)",
+              f"{es(sg['bl_first_order_from_zmax_pct'])} % (primer orden); {es(sg['bl_implied_by_sigma_zmax_pct'])} %",
+              f"{es(sg['bl_first_order_from_qes_pct'])} % (primer orden)",
+              f"da {es(mn['qes_from_bl']['computed'], 3)} y",
+              f"da {es(mn['qes_from_zmax']['computed'], 3)}, frente",
+              f"({es(mn['zmax']['rel_dev_pct'], 2).replace('-', '−')} %)",
+              f"(+{es(mn['bl_from_zmax']['rel_dev_pct'], 2)} %)"):
+        assert t in text, t
+    assert max(abs(mn[k]["rel_dev_pct"]) for k in ("fs", "k", "vas", "rm", "qts")) <= 0.51
