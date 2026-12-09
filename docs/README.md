@@ -6,6 +6,7 @@
 | [`auditoria.md`](auditoria.md) | Auditoría científica: trazabilidad con el código de 2020, correcciones con evidencia, bloqueos B1–B8 |
 | [`arquitectura.md`](arquitectura.md) | Decisiones de arquitectura y plan de trabajo con estados y criterios de aceptación |
 | [`datos.md`](datos.md) | Procedencia de mediciones, datasheets y salidas de referencia |
+| [`plan_datos_externos.md`](plan_datos_externos.md) | Plan y estado de las verificaciones con datos publicados de otros altavoces (catálogo de 2–4", V1–V4) |
 | [`integracion.md`](integracion.md) | Contrato `.npz` con AcousticBeamforming (idéntico en ambos repositorios) |
 | [`referencias.md`](referencias.md) | Bibliografía con estado de verificación (idéntico en ambos repositorios) |
 | [`resultados/`](resultados/) | Salidas de `experiments/validacion_pc68.py` y `experiments/validacion_tubo_103.py` (JSON y figuras) |
@@ -24,6 +25,8 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | La resonancia del tubo se predice entre +0,3 y +0,7 % | `experiments/validacion_pc68.py` | `tests/test_docs_consistency.py` | `resultados/validacion_pc68.json` |
 | Python reproduce `Lossles_And_Lossly_Transmission_Line.m` (diferencia < 10⁻¹¹ dB) | `models/thevenin.py`, `experiments/validacion_tubo_103.py` | `tests/test_tubo_103.py` | `tests/golden/legacy_tubo_103.csv` (Octave) |
 | Tubo de 1,03 m: con el micrófono a 30 mm de la boca (montaje documentado), la forma del espectro en 550–2880 Hz tiene 2,19 dB de error (3,86 dB en 2020) y las resonancias −0,58 %; nivel absoluto no validado (B8) | `experiments/validacion_tubo_103.py` | `tests/test_docs_consistency.py` | `resultados/validacion_tubo_103.json` |
+| 9 de 57 comprobaciones de coherencia interna de 13 fichas técnicas de 2–4" no cumplen la tolerancia de redondeo (V1) | `experiments/coherencia_fichas.py`, `data/external/catalogo_2a4.csv` | `tests/test_datos_externos.py` | `resultados/coherencia_fichas.json` |
+| `PC68-4_dats.txt` es el ZMA oficial de Dayton Audio, no una curva digitalizada | `docs/datos.md` | `tests/test_datos_externos.py` | SHA-256 |
 | Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
 | El generador desde configuración reproduce los bancos publicados y exige la procedencia de Bl y de los σ | `simulation/bank_builder.py`, `experiments/configs/banco_pc68.json` | `tests/test_bank_builder.py` | AcousticBeamforming, `data/source_banks/` |
 | Las unidades sorteadas no dependen de las frecuencias: el banco para filtros FIR (rejilla FFT de 48 kHz y 4096 puntos, U en complex64) tiene las mismas unidades que el de tercios de octava | `experiments/banco_fuentes.py` (`fir_config`) | `tests/test_source_bank.py::test_units_do_not_depend_on_frequency_grid`, `tests/test_bank_builder.py::test_fir_bank_reproduces_published_bank` | AcousticBeamforming, `data/source_banks/pc68_sigma_bl_306_fft4096.npz` |
