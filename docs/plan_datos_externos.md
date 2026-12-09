@@ -148,6 +148,14 @@ medición de |Zmax|). **B2 sigue abierto**, y el intervalo de σ_Bl que es compa
 lectura de la tabla, ≈ 3–31 %, coincide con el barrido de sensibilidad propuesto en
 `auditoria.md` (2–30 %).
 
+**Impacto en el diseño.** AcousticBeamforming ya tenía bancos con σ_Bl = 2, 5, 10 y 30,6 %. Su
+experimento `sigma_bl_desajuste.py` diseña el PM robusto con cada σ y lo evalúa con cada otro, en
+las 16 bandas: suponer 10 o 30,6 % acota el peor aumento del error en ≈ 24 % y la pérdida de
+contraste en menos de 1 dB, mientras que suponer 2 o 5 % puede costar hasta +108 % y 3,2 dB si el σ
+real es 30,6 %. Por eso se mantiene 30,6 % como valor de diseño conservador. Lo que no se puede
+fijar sin un σ verificado es el desempeño que se promete: se informa como intervalo sobre el
+barrido.
+
 ## Resultados de V2 (`experiments/ajuste_impedancias.py` → `resultados/ajuste_impedancias.json`)
 
 Datos: ZMA de los paquetes oficiales de Dayton Audio (DATS, aire libre, 0,280 Vrms, 1 Hz–20,6 kHz,
