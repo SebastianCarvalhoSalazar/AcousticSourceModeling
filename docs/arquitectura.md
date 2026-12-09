@@ -33,7 +33,7 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 ## 3. Reproducibilidad y calidad
 
 - `pyproject.toml`: dependencias mínimas `numpy` y `scipy`; `matplotlib` y `pytest` como extras.
-- `pytest`: 66 pruebas, en 8 grupos:
+- `pytest`: 79 pruebas, en 9 grupos:
   - unitarias por elemento;
   - límites físicos;
   - reproducción del legacy contra salidas de Octave (`SrcModeling.m` y el script del tubo de 1,03 m);
@@ -41,6 +41,7 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
   - recuperación de parámetros sintéticos;
   - banco de fuentes y su generador desde configuración (contrato de integración; procedencia obligatoria; U = Sd·u_diafragma);
   - consistencia entre documentación y resultados (regeneración de los JSON con tolerancia numérica y cifras citadas en `auditoria.md`);
+  - datos externos: catálogo de fichas técnicas, verificaciones V1–V3 y sus figuras (las que necesitan paquetes de Dayton no descargados se limitan a lo que está en el repositorio);
   - mediciones, con la marca `measurement`.
 - CI: GitHub Actions (`.github/workflows/tests.yml`) con Python 3.10, 3.12 y 3.13. Se verificó localmente una instalación limpia con Python 3.11.
 - Aleatoriedad: siempre con un `numpy.random.Generator` explícito.
