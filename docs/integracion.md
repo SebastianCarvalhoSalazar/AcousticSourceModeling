@@ -53,4 +53,4 @@ python -m acoustic_beamforming.design mi_arreglo.json -o salida/
 - Bobina LR2 sin variación entre unidades.
 - Aire a 20 °C.
 - σ de la tesis sin verificar, salvo σ_Bl, que se barre.
-- Modelo lineal: la excursión que informa la herramienta de diseño solo es válida si es pequeña frente a Xmax, que el banco no contiene.
+- Modelo lineal: la excursión que informa la herramienta de diseño solo es válida si es pequeña frente a Xmax, que el banco no contiene (el del PC68-4 es de 2,0 mm según la ficha técnica del fabricante; ver [`datos.md`](datos.md)).
