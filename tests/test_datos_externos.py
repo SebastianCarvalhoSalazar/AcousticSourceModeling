@@ -185,3 +185,27 @@ def test_v3_thesis_table(tmp_path):
               f"(+{es(mn['bl_from_zmax']['rel_dev_pct'], 2)} %)"):
         assert t in text, t
     assert max(abs(mn[k]["rel_dev_pct"]) for k in ("fs", "k", "vas", "rm", "qts")) <= 0.51
+
+
+def test_v2_v3_figures(tmp_path):
+    """Las figuras de V2 y V3 se dibujan desde los resultados publicados y están citadas.
+
+    V3 siempre. V2 repite el ajuste y exige el error RMS del JSON; necesita los paquetes de PC83-4 y
+    PS95-8 en data/external/descargas/ (no se guardan ni se descargan en la prueba).
+    """
+    pytest.importorskip("matplotlib")
+    mod = _load_experiment("figuras_v2_v3")
+    names = ["v2_impedancias.png", "v3_tabla_sigma.png"]
+    mod.fig_v3(tmp_path / names[1])
+    v2 = _load_experiment("ajuste_impedancias")
+    if all((v2.DOWNLOADS / f"{d}_data.zip").exists() for d in ("dayton_pc83-4", "dayton_ps95-8")):
+        mod.fig_v2(tmp_path / names[0], download=False)
+    else:
+        names = names[1:]
+    for n in names:
+        p = tmp_path / n
+        assert p.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" and p.stat().st_size > 10_000
+    for n in ("v2_impedancias.png", "v3_tabla_sigma.png"):
+        assert (ROOT / "docs" / "resultados" / n).exists(), n
+        assert f"docs/resultados/{n}" in (ROOT / "README.md").read_text(encoding="utf-8"), n
+        assert f"resultados/{n}" in (ROOT / "docs" / "plan_datos_externos.md").read_text(encoding="utf-8"), n

@@ -128,6 +128,8 @@ separación posible, no el contraste. No es una validación: no hay umbral.
 
 ## V3: la tabla de σ de la tesis (`experiments/tabla_sigma_tesis.py` → `resultados/tabla_sigma_tesis.json`)
 
+Figura: `resultados/v3_tabla_sigma.png` (`experiments/figuras_v2_v3.py`, que solo dibuja el JSON).
+
 La Fig. 31 de la tesis ("Valores promedio y su variación estadística de los 20 altavoces medidos"),
 vista en una captura aportada por el autor el 2026-12-09, es la fuente directa de
 `LEGACY_SIGMA_REL`: Bl 30,6 %, Re 0,73 %, Mms 5,12 %, Cms 7,57 % y Rms 7,47 % coinciden con sus
@@ -175,6 +177,8 @@ fijar sin un σ verificado es el desempeño que se promete: se informa como inte
 barrido.
 
 ## Resultados de V2 (`experiments/ajuste_impedancias.py` → `resultados/ajuste_impedancias.json`)
+
+Figura: `resultados/v2_impedancias.png` (`experiments/figuras_v2_v3.py`: repite el ajuste para dibujar las curvas y no escribe la figura si el error RMS no coincide con el del JSON).
 
 Datos: ZMA de los paquetes oficiales de Dayton Audio (DATS, aire libre, 0,280 Vrms, 1 Hz–20,6 kHz,
 344 puntos). El del PC68-4 es el del repositorio; los del PC83-4 y el PS95-8 se leen del paquete
