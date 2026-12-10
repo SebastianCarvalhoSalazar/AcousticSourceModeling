@@ -241,3 +241,31 @@ def test_audit_section_7_matches_results():
         expected += [f"({_es(c[0], 2)}–{_es(c[-1], 2)} dB)", f"sube {_es(gain[0], 2)} dB (PC83-4) y {_es(gain[1], 2)} dB (PS95-8)"]
     missing = [e for e in expected if e not in sec]
     assert not missing, missing
+
+
+def test_b2_decision_matches_beamforming_results():
+    """Fila B2 de auditoria.md: la decisión (diseñar con 30,6 %, desempeño como intervalo) y lo que
+    se afirma de su aplicación en AcousticBeamforming. Los números se comprueban si el repositorio
+    hermano está disponible."""
+    row = next(ln for ln in (ROOT / "docs" / "auditoria.md").read_text(encoding="utf-8").splitlines()
+               if ln.startswith("| B2 |"))
+    assert "Decidido por el autor (2026-12-10)" in row and "B2 sigue abierto" in row
+    assert "pendiente de confirmación" not in row
+    abf = ROOT.parent / "AcousticBeamforming" / "results"
+    paths = [abf / n / "diseno.json" for n in ("diseno_pc68", "diseno_pc68_xmax")]
+    if not all(p.exists() for p in paths):
+        pytest.skip("AcousticBeamforming no está junto a este repositorio")
+    designs = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+    if "evaluation_banks" not in designs[0]:
+        pytest.skip("la copia local de AcousticBeamforming es anterior a evaluation_banks")
+    for d in designs:
+        assert d["source_model"]["sigma_rel"]["bl"] == 0.306
+        assert sorted(b["sigma_rel"]["bl"] for b in d["evaluation_banks"]) == [0.02, 0.05, 0.1, 0.306]
+        assert len(d["performance"]) == 16
+        for e in d["performance"]:
+            by = e["sigma_interval"]["by_bank"]
+            assert min(by, key=lambda k: by[k]["AC_dB_p50"]) == "diseño"
+            assert max(by, key=lambda k: by[k]["err_all_p50"]) == "diseño"
+    x = designs[1]
+    assert x["limits"]["xmax_m"] == 0.002 and "en los cuatro bancos" in row and "2,0 mm" in row
+    assert all(e["sigma_interval"]["excursion_p95_max_unit_m"]["max"] < 0.002 for e in x["performance"])

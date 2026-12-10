@@ -46,7 +46,7 @@ The original MATLAB code (2019–2020), measurement data and an independent vali
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q                       # 80 tests, about 10 s
+python -m pytest -q                       # 81 tests, about 10 s
 python experiments/validacion_pc68.py     # regenerates docs/resultados/
 python experiments/validacion_tubo_103.py # 1.03 m tube validation
 ```

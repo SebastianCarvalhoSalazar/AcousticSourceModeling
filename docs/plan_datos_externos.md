@@ -177,7 +177,9 @@ las 16 bandas: suponer 10 o 30,6 % acota el peor aumento del error en ≈ 24 % y
 contraste en menos de 1 dB, mientras que suponer 2 o 5 % puede costar hasta +108 % y 3,2 dB si el σ
 real es 30,6 %. Por eso se mantiene 30,6 % como valor de diseño conservador. Lo que no se puede
 fijar sin un σ verificado es el desempeño que se promete: se informa como intervalo sobre el
-barrido.
+barrido. El autor confirmó esta decisión el 2026-12-10, y AcousticBeamforming la aplica en su
+herramienta de diseño (`evaluation_banks`; su `docs/auditoria.md` §2g). Es una decisión de diseño:
+B2 sigue abierto.
 
 ## Resultados de V2 (`experiments/ajuste_impedancias.py` → `resultados/ajuste_impedancias.json`)
 
