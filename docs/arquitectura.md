@@ -33,7 +33,7 @@ experiments/ scripts reproducibles que generan docs/resultados/ (fuera del paque
 ## 3. Reproducibilidad y calidad
 
 - `pyproject.toml`: dependencias mínimas `numpy` y `scipy`; `matplotlib` y `pytest` como extras.
-- `pytest`: 79 pruebas, en 9 grupos:
+- `pytest`: 80 pruebas, en 9 grupos:
   - unitarias por elemento;
   - límites físicos;
   - reproducción del legacy contra salidas de Octave (`SrcModeling.m` y el script del tubo de 1,03 m);

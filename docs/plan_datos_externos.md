@@ -73,7 +73,7 @@ los necesita.
 | 2 | Descarga con procedencia (hash, términos de uso) | Hashes registrados en el catálogo; términos de uso sin revisar (no se guardan los archivos) |
 | 3 | Ingesta: lector de archivos de impedancia con pruebas; esquema común de parámetros con unidades | Lector ZMA hecho (`data/loaders.py::parse_zma`, con pruebas). El esquema común queda para cuando haya otro formato |
 | 4 | Verificaciones V1–V4 | V1, V2 y V4 hechas (resultados abajo); V3: análisis de la tabla de la tesis hecho (abajo), sin fuentes que den σ de Bl verificable |
-| 5 | Reporte: sección nueva en `auditoria.md`; actualizar B2 si hay σ medidos | Pendiente |
+| 5 | Reporte: sección nueva en `auditoria.md`; actualizar B2 si hay σ medidos | Hecho (2026-12-10): `auditoria.md` §7 y filas B2 y B6. No hay σ medidos, así que B2 sigue abierto |
 
 ## Límites asumidos
 

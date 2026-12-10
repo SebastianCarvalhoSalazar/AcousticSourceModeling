@@ -209,3 +209,35 @@ def test_v2_v3_figures(tmp_path):
         assert (ROOT / "docs" / "resultados" / n).exists(), n
         assert f"docs/resultados/{n}" in (ROOT / "README.md").read_text(encoding="utf-8"), n
         assert f"resultados/{n}" in (ROOT / "docs" / "plan_datos_externos.md").read_text(encoding="utf-8"), n
+
+
+def test_audit_section_7_matches_results():
+    """Las cifras de auditoria.md §7 salen de los JSON de V1–V3 y, si está al lado, del de V4."""
+    text = (ROOT / "docs" / "auditoria.md").read_text(encoding="utf-8")
+    sec = text[text.index("## 7. Verificación con datos externos"):]
+    v1 = json.loads(RESULTS.read_text(encoding="utf-8"))["summary"]
+    failed = v1["failed"]
+    expected = [f"{sum(map(len, failed.values()))} de {v1['n_checks']} comprobaciones",
+                f"en {len(failed)} de {v1['n_drivers']} fichas"]
+    v2 = json.loads(V2.read_text(encoding="utf-8"))["drivers"]
+    ids = ("dayton_pc68-4", "dayton_pc83-4", "dayton_ps95-8")
+    lr2 = [_es(v2[d]["lr2"]["fit_band"]["rms_pct"], 2) for d in ids]
+    hold = [_es(v2[d]["lr2"]["holdout_test_2-20kHz"]["rms_pct"], 2) for d in ids]
+    ideal = sorted(v2[d]["ideal"]["fit_band"]["rms_pct"] for d in ids)
+    re = sorted(v2[d]["lr2"]["vs_dats_pct"]["re"] for d in ids)
+    expected += [f"{lr2[0]}, {lr2[1]} y {lr2[2]} %", f"{hold[0]}, {hold[1]} y {hold[2]} %",
+                 f"inductor ideal {_es(ideal[0], 2)}–{_es(ideal[-1], 2)} %", f"{_es(re[0], 1)}–{_es(re[-1], 1)} %"]
+    s = json.loads(V3.read_text(encoding="utf-8"))["sigmas"]
+    expected += [f"σ_Bl = {_es(s['bl_published_pct'], 1)} %, σ_Qes sería {_es(s['qes_first_order_pct'], 1)} %",
+                 f"la tabla da {_es(s['qes_published_pct'], 2)} %", f"σ_Bl ≈ {_es(s['bl_first_order_from_qes_pct'], 1)} %"]
+    v4 = ROOT.parent / "AcousticBeamforming" / "results" / "altavoces_v4.json"
+    if v4.exists():
+        r = json.loads(v4.read_text(encoding="utf-8"))["drivers"]
+        c = sorted(d["designs"]["0.100"]["contrast_1k_dB"] for d in r.values())
+        p = {k: r[f"dayton_{k}_sigma_bl_306"]["designs"]["0.100"]["level_at_xmax_p50_pa"]
+             for k in ("pc68_4", "pc83_4", "ps95_8")}
+        i = r["dayton_pc68_4_sigma_bl_306"]["f_Hz"].index(160.0)
+        gain = [20 * math.log10(p[k][i] / p["pc68_4"][i]) for k in ("pc83_4", "ps95_8")]
+        expected += [f"({_es(c[0], 2)}–{_es(c[-1], 2)} dB)", f"sube {_es(gain[0], 2)} dB (PC83-4) y {_es(gain[1], 2)} dB (PS95-8)"]
+    missing = [e for e in expected if e not in sec]
+    assert not missing, missing
