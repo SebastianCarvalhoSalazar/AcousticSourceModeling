@@ -5,8 +5,8 @@ Cada parámetro se multiplica por (1 + σ_rel·ε), con ε ~ N(0, 1) independien
 
 * el generador lleva semilla (``numpy.random.Generator``): las corridas son reproducibles;
 * los σ son configurables y no tienen valores por defecto: deben venir de una fuente citada
-  (:data:`LEGACY_SIGMA_REL` guarda los de la tesis, cuyo valor para Bl no se pudo verificar,
-  VALIDACION.md §3.6);
+  (:data:`LEGACY_SIGMA_REL` guarda los de la tesis, Fig. 31, cuyo valor para Bl no se pudo verificar,
+  VALIDACION.md §3.6; la tabla es internamente incoherente, docs/plan_datos_externos.md, V3);
 * las muestras no positivas se rechazan y se vuelven a sortear (truncamiento), y se informa
   la fracción rechazada. Con σ_Bl = 30,6 % la probabilidad de Bl ≤ 0 es Φ(−1/0,306) ≈ 5·10⁻⁴.
 """

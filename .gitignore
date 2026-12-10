@@ -5,3 +5,5 @@ build/
 dist/
 .venv/
 *.mat.tmp
+# Archivos de terceros descargados para las verificaciones (no se redistribuyen; ver data/external/README.md)
+data/external/descargas/

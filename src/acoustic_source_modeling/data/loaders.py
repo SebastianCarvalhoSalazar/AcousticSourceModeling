@@ -3,6 +3,11 @@
 Formato REW exportado (``legacy/validacion_ver10_2020/ZE_*.txt``): tres columnas
 frecuencia [Hz], |Z| [Ω], fase [°], separadas por espacios, sin encabezado.
 
+Formato ZMA (paquetes de datos de Dayton Audio, exportados por DATS): las mismas tres columnas,
+separadas por tabuladores, con fin de línea CRLF y líneas de comentario que empiezan por ``*``.
+``legacy/validacion_ver10_2020/PC68-4_dats.txt`` es un ZMA (idéntico a ``ZMA/PC68-4.zma`` del
+paquete oficial; ver ``docs/datos.md``).
+
 Tubo de 1,03 m (``source_data.mat``, ``measured_data.mat``, MATLAB 5.0, 17-oct-2019): vectores
 1×3200 en f = 1..3200 Hz, resolución 1 Hz. Según el enunciado del curso ("Proyecto Final - V2"):
 ``Ps`` (fuerza de la fuente) y ``Zs`` (impedancia acústica de la fuente) caracterizan un driver
@@ -50,6 +55,35 @@ def load_rew_impedance(path: str | Path) -> ImpedanceMeasurement:
         raise ValueError(f"{path}: se esperaban 3 columnas (f, |Z|, fase°)")
     z = d[:, 1] * np.exp(1j * np.deg2rad(d[:, 2]))
     return ImpedanceMeasurement(d[:, 0], z, path.name)
+
+
+def parse_zma(text: str, source: str) -> ImpedanceMeasurement:
+    """Lee un ZMA: f [Hz], |Z| [Ω], fase [°]; ignora líneas vacías y comentarios ``*``."""
+    rows = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("*"):
+            continue
+        parts = line.split()
+        if len(parts) < 3:
+            raise ValueError(f"{source}: línea con menos de 3 columnas: {line!r}")
+        rows.append([float(x) for x in parts[:3]])
+    d = np.asarray(rows)
+    if d.size == 0:
+        raise ValueError(f"{source}: sin datos")
+    if np.any(np.diff(d[:, 0]) <= 0) or np.any(d[:, 1] <= 0):
+        raise ValueError(f"{source}: frecuencias no crecientes o |Z| no positivo")
+    return ImpedanceMeasurement(d[:, 0], d[:, 1] * np.exp(1j * np.deg2rad(d[:, 2])), source)
+
+
+def load_zma(path: str | Path) -> ImpedanceMeasurement:
+    path = Path(path)
+    return parse_zma(path.read_text(encoding="latin-1"), path.name)
+
+
+def pc68_dayton_zma() -> ImpedanceMeasurement:
+    """Impedancia del PC68-4 medida por Dayton Audio (DATS, aire libre, 0,280 Vrms)."""
+    return load_zma(LEGACY_MEASUREMENTS / "PC68-4_dats.txt")
 
 
 def pc68_free_air() -> ImpedanceMeasurement:

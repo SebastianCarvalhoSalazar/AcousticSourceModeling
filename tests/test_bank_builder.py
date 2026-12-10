@@ -72,6 +72,24 @@ def test_fir_bank_reproduces_published_bank():
     assert np.allclose(bank.u, ref["U"][..., ::60], rtol=1e-6, atol=0)
 
 
+@pytest.mark.skipif(not SIBLING_BANK.with_name("dayton_pc68_4_sigma_bl_306.npz").exists(),
+                    reason="AcousticBeamforming no está junto a este repositorio")
+def test_v4_banks_reproduce_published_banks():
+    """Los bancos de V4 se regeneran con experiments/bancos_v4.py (PC83-4 y PS95-8 solo si sus
+    paquetes de Dayton están descargados en data/external/descargas/, que no se guardan)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("bancos_v4", ROOT / "experiments" / "bancos_v4.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    dl = ROOT / "data" / "external" / "descargas"
+    ids = ("dayton_pc68-4",) + tuple(d for d in ("dayton_pc83-4", "dayton_ps95-8") if (dl / f"{d}_data.zip").exists())
+    for name, cfg in mod.configs(ids, download=False).items():
+        ref = np.load(SIBLING_BANK.with_name(name))
+        bank, _ = build_bank(cfg, CONFIG.parent)
+        assert np.allclose(bank.u, ref["U"], rtol=1e-9, atol=0), name
+
+
 @pytest.mark.parametrize("key", ["bl_provenance", "sigma_provenance"])
 def test_provenance_is_mandatory(key):
     cfg = small_config()

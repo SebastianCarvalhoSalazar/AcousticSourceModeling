@@ -1,0 +1,382 @@
+{
+  "criterion": {
+    "metric": "RMS de (|Z_modelo| − |Z_medida|)/|Z_medida|",
+    "band_Hz": [
+      10.0,
+      20000.0
+    ],
+    "threshold_pct": 5.0,
+    "coil": "lr2"
+  },
+  "drivers": {
+    "dayton_pc68-4": {
+      "source": "legacy/validacion_ver10_2020/PC68-4_dats.txt",
+      "dats": {
+        "re_ohm": 3.801,
+        "fs_Hz": 117.07,
+        "qms": 2.488,
+        "qes": 0.872,
+        "qts": 0.646,
+        "mms_g": 1.724,
+        "cms_mm_N": 1.072,
+        "rms_kg_s": 0.5096,
+        "bl_Tm": 2.351
+      },
+      "bl_fixed_Tm": 2.351,
+      "dats_params_ideal_inductor": {
+        "rms_pct": 53.05,
+        "max_abs_pct": 192.44,
+        "f_max_Hz": 19484.0,
+        "n_points": 263
+      },
+      "ideal": {
+        "success": true,
+        "fit_band": {
+          "rms_pct": 10.82,
+          "max_abs_pct": 21.78,
+          "f_max_Hz": 7512.1,
+          "n_points": 263
+        },
+        "holdout_test_2-20kHz": {
+          "rms_pct": 20.65,
+          "max_abs_pct": 53.74,
+          "f_max_Hz": 19484.0,
+          "n_points": 79
+        },
+        "ts": {
+          "re_ohm": 4.315,
+          "fs_Hz": 115.55,
+          "qms": 2.964,
+          "qes": 1.166,
+          "qts": 0.837,
+          "mms_g": 2.057,
+          "cms_mm_N": 0.922,
+          "rms_kg_s": 0.5037,
+          "bl_Tm": 2.351
+        },
+        "coil": {
+          "le": 8.667e-05
+        },
+        "vs_dats_pct": {
+          "re": 13.5,
+          "mms": 19.3,
+          "cms": -14.0,
+          "rms": -1.2,
+          "fs": -1.3,
+          "qts": 29.6
+        }
+      },
+      "lr2": {
+        "success": true,
+        "fit_band": {
+          "rms_pct": 3.0,
+          "max_abs_pct": 10.0,
+          "f_max_Hz": 19484.0,
+          "n_points": 263
+        },
+        "holdout_test_2-20kHz": {
+          "rms_pct": 8.03,
+          "max_abs_pct": 12.16,
+          "f_max_Hz": 7958.8,
+          "n_points": 79
+        },
+        "ts": {
+          "re_ohm": 4.007,
+          "fs_Hz": 115.95,
+          "qms": 2.624,
+          "qes": 0.985,
+          "qts": 0.716,
+          "mms_g": 1.864,
+          "cms_mm_N": 1.011,
+          "rms_kg_s": 0.5176,
+          "bl_Tm": 2.351
+        },
+        "coil": {
+          "l1": 4.787e-05,
+          "l2": 9.653e-05,
+          "r2": 4.507
+        },
+        "vs_dats_pct": {
+          "re": 5.4,
+          "mms": 8.1,
+          "cms": -5.7,
+          "rms": 1.6,
+          "fs": -1.0,
+          "qts": 10.9
+        }
+      },
+      "lr2_re_fixed_dats": {
+        "fit_band": {
+          "rms_pct": 3.76,
+          "max_abs_pct": 12.23,
+          "f_max_Hz": 19484.0,
+          "n_points": 263
+        },
+        "ts": {
+          "re_ohm": 3.801,
+          "fs_Hz": 116.03,
+          "qms": 2.436,
+          "qes": 0.89,
+          "qts": 0.652,
+          "mms_g": 1.775,
+          "cms_mm_N": 1.06,
+          "rms_kg_s": 0.5313,
+          "bl_Tm": 2.351
+        },
+        "coil": {
+          "l1": 5.111e-05,
+          "l2": 0.0001092,
+          "r2": 4.085
+        }
+      },
+      "low_freq_abs_z_3-10Hz_ohm": 3.825,
+      "passes_criterion": true
+    },
+    "dayton_pc83-4": {
+      "source": "https://www.parts-express.com/pedocs/tech-docs/295-154--dayton-audio-pc83-4-data-file.zip → ZMA/PC83-4.zma",
+      "dats": {
+        "re_ohm": 3.911,
+        "fs_Hz": 80.09,
+        "qms": 3.406,
+        "qes": 0.639,
+        "qts": 0.538,
+        "mms_g": 2.679,
+        "cms_mm_N": 1.474,
+        "rms_kg_s": 0.3958,
+        "bl_Tm": 2.872
+      },
+      "bl_fixed_Tm": 2.872,
+      "dats_params_ideal_inductor": {
+        "rms_pct": 126.28,
+        "max_abs_pct": 504.97,
+        "f_max_Hz": 19484.0,
+        "n_points": 263
+      },
+      "ideal": {
+        "success": true,
+        "fit_band": {
+          "rms_pct": 12.18,
+          "max_abs_pct": 21.11,
+          "f_max_Hz": 13777.2,
+          "n_points": 263
+        },
+        "holdout_test_2-20kHz": {
+          "rms_pct": 44.22,
+          "max_abs_pct": 119.75,
+          "f_max_Hz": 19484.0,
+          "n_points": 79
+        },
+        "ts": {
+          "re_ohm": 4.652,
+          "fs_Hz": 79.19,
+          "qms": 4.043,
+          "qes": 0.866,
+          "qts": 0.713,
+          "mms_g": 3.085,
+          "cms_mm_N": 1.309,
+          "rms_kg_s": 0.3797,
+          "bl_Tm": 2.872
+        },
+        "coil": {
+          "le": 4.127e-05
+        },
+        "vs_dats_pct": {
+          "re": 18.9,
+          "mms": 15.2,
+          "cms": -11.2,
+          "rms": -4.0,
+          "fs": -1.1,
+          "qts": 32.5
+        }
+      },
+      "lr2": {
+        "success": true,
+        "fit_band": {
+          "rms_pct": 2.59,
+          "max_abs_pct": 8.1,
+          "f_max_Hz": 13777.2,
+          "n_points": 263
+        },
+        "holdout_test_2-20kHz": {
+          "rms_pct": 5.14,
+          "max_abs_pct": 9.04,
+          "f_max_Hz": 19484.0,
+          "n_points": 79
+        },
+        "ts": {
+          "re_ohm": 4.119,
+          "fs_Hz": 79.53,
+          "qms": 3.488,
+          "qes": 0.696,
+          "qts": 0.58,
+          "mms_g": 2.791,
+          "cms_mm_N": 1.435,
+          "rms_kg_s": 0.3997,
+          "bl_Tm": 2.872
+        },
+        "coil": {
+          "l1": 3.063e-05,
+          "l2": 0.0001534,
+          "r2": 2.076
+        },
+        "vs_dats_pct": {
+          "re": 5.3,
+          "mms": 4.2,
+          "cms": -2.6,
+          "rms": 1.0,
+          "fs": -0.7,
+          "qts": 7.9
+        }
+      },
+      "lr2_re_fixed_dats": {
+        "fit_band": {
+          "rms_pct": 3.05,
+          "max_abs_pct": 9.45,
+          "f_max_Hz": 13777.2,
+          "n_points": 263
+        },
+        "ts": {
+          "re_ohm": 3.911,
+          "fs_Hz": 79.62,
+          "qms": 3.295,
+          "qes": 0.641,
+          "qts": 0.536,
+          "mms_g": 2.701,
+          "cms_mm_N": 1.479,
+          "rms_kg_s": 0.4101,
+          "bl_Tm": 2.872
+        },
+        "coil": {
+          "l1": 3.14e-05,
+          "l2": 0.0001997,
+          "r2": 2.151
+        }
+      },
+      "low_freq_abs_z_3-10Hz_ohm": 3.951,
+      "passes_criterion": true
+    },
+    "dayton_ps95-8": {
+      "source": "https://www.parts-express.com/pedocs/tech-docs/295-349--Dayton-Audio-PS95-8_data.zip → ZMA/PS95-8.zma",
+      "dats": {
+        "re_ohm": 7.049,
+        "fs_Hz": 119.81,
+        "qms": 7.335,
+        "qes": 0.8,
+        "qts": 0.722,
+        "mms_g": 2.245,
+        "cms_mm_N": 0.786,
+        "rms_kg_s": 0.2304,
+        "bl_Tm": 3.858
+      },
+      "bl_fixed_Tm": 3.858,
+      "dats_params_ideal_inductor": {
+        "rms_pct": 133.58,
+        "max_abs_pct": 541.35,
+        "f_max_Hz": 19484.0,
+        "n_points": 263
+      },
+      "ideal": {
+        "success": true,
+        "fit_band": {
+          "rms_pct": 11.78,
+          "max_abs_pct": 20.98,
+          "f_max_Hz": 7298.2,
+          "n_points": 263
+        },
+        "holdout_test_2-20kHz": {
+          "rms_pct": 49.03,
+          "max_abs_pct": 131.17,
+          "f_max_Hz": 19484.0,
+          "n_points": 79
+        },
+        "ts": {
+          "re_ohm": 8.093,
+          "fs_Hz": 119.44,
+          "qms": 8.775,
+          "qes": 1.012,
+          "qts": 0.908,
+          "mms_g": 2.481,
+          "cms_mm_N": 0.716,
+          "rms_kg_s": 0.2122,
+          "bl_Tm": 3.858
+        },
+        "coil": {
+          "le": 5.433e-05
+        },
+        "vs_dats_pct": {
+          "re": 14.8,
+          "mms": 10.5,
+          "cms": -8.9,
+          "rms": -7.9,
+          "fs": -0.3,
+          "qts": 25.8
+        }
+      },
+      "lr2": {
+        "success": true,
+        "fit_band": {
+          "rms_pct": 2.17,
+          "max_abs_pct": 7.0,
+          "f_max_Hz": 128.0,
+          "n_points": 263
+        },
+        "holdout_test_2-20kHz": {
+          "rms_pct": 2.76,
+          "max_abs_pct": 6.81,
+          "f_max_Hz": 19484.0,
+          "n_points": 79
+        },
+        "ts": {
+          "re_ohm": 7.224,
+          "fs_Hz": 119.72,
+          "qms": 7.705,
+          "qes": 0.839,
+          "qts": 0.756,
+          "mms_g": 2.297,
+          "cms_mm_N": 0.769,
+          "rms_kg_s": 0.2242,
+          "bl_Tm": 3.858
+        },
+        "coil": {
+          "l1": 4.096e-05,
+          "l2": 0.0002824,
+          "r2": 3.127
+        },
+        "vs_dats_pct": {
+          "re": 2.5,
+          "mms": 2.3,
+          "cms": -2.1,
+          "rms": -2.7,
+          "fs": -0.1,
+          "qts": 4.8
+        }
+      },
+      "lr2_re_fixed_dats": {
+        "fit_band": {
+          "rms_pct": 2.35,
+          "max_abs_pct": 7.1,
+          "f_max_Hz": 128.0,
+          "n_points": 263
+        },
+        "ts": {
+          "re_ohm": 7.049,
+          "fs_Hz": 119.76,
+          "qms": 7.521,
+          "qes": 0.81,
+          "qts": 0.731,
+          "mms_g": 2.273,
+          "cms_mm_N": 0.777,
+          "rms_kg_s": 0.2274,
+          "bl_Tm": 3.858
+        },
+        "coil": {
+          "l1": 4.127e-05,
+          "l2": 0.0003221,
+          "r2": 3.226
+        }
+      },
+      "low_freq_abs_z_3-10Hz_ohm": 7.089,
+      "passes_criterion": true
+    }
+  }
+}

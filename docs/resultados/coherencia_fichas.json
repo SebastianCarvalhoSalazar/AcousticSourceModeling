@@ -1,0 +1,570 @@
+{
+ "catalog": "data/external/catalogo_2a4.csv",
+ "rho_c2_Pa": 141855.0,
+ "rho_c2_tol": 0.03,
+ "drivers": {
+  "dayton_pc68-4": {
+   "model": "Dayton Audio PC68-4",
+   "checks": {
+    "fs": {
+     "published": 117.1,
+     "computed": 118.00591647233766,
+     "rel_dev": 0.007736263640799823,
+     "rel_tol": 0.017469316433565613,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.87,
+     "computed": 0.8251763987119639,
+     "rel_dev": -0.051521380790846116,
+     "rel_tol": 0.09041043802866633,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.65,
+     "computed": 0.6447321428571429,
+     "rel_dev": -0.008104395604395576,
+     "rel_tol": 0.012471275781412881,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 0.7,
+     "computed": 0.68218182984,
+     "rel_dev": -0.025454528799999987,
+     "rel_tol": 0.11081844975690859,
+     "ok": true,
+     "from": "Sd, Cms",
+     "unit": "L"
+    },
+    "vd": {
+     "published": 4.2,
+     "computed": 4.24,
+     "rel_dev": 0.00952380952380949,
+     "rel_tol": 0.03926325247079964,
+     "ok": true,
+     "from": "Sd, Xmax"
+    }
+   }
+  },
+  "dayton_pc68-8": {
+   "model": "Dayton Audio PC68-8",
+   "checks": {
+    "fs": {
+     "published": 109.0,
+     "computed": 109.82734482680931,
+     "rel_dev": 0.007590319512011945,
+     "rel_tol": 0.015339667977282657,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.88,
+     "computed": 0.8552978787293865,
+     "rel_dev": -0.028070592352969936,
+     "rel_tol": 0.06879650525764935,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.64,
+     "computed": 0.6341587301587301,
+     "rel_dev": -0.009126984126984206,
+     "rel_tol": 0.012522358179021174,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 1.3,
+     "computed": 0.6694307676000001,
+     "rel_dev": -0.4850532556923077,
+     "rel_tol": 0.07794042435551869,
+     "ok": false,
+     "from": "Sd, Cms",
+     "unit": "L"
+    },
+    "vd": {
+     "published": 4.2,
+     "computed": 4.24,
+     "rel_dev": 0.00952380952380949,
+     "rel_tol": 0.03926325247079964,
+     "ok": true,
+     "from": "Sd, Xmax"
+    }
+   }
+  },
+  "dayton_pc83-4": {
+   "model": "Dayton Audio PC83-4",
+   "checks": {
+    "fs": {
+     "published": 80.1,
+     "computed": 79.88763826109053,
+     "rel_dev": -0.0026512077267099032,
+     "rel_tol": 0.011584159256711423,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.64,
+     "computed": 0.6301511886916223,
+     "rel_dev": -0.015388767669340053,
+     "rel_tol": 0.07425850968506431,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.54,
+     "computed": 0.5388641975308643,
+     "rel_dev": -0.002103337905806857,
+     "rel_tol": 0.01606889911661417,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 0.07,
+     "computed": 0.0671631382597985,
+     "rel_dev": -0.04052659628859301,
+     "rel_tol": 0.1081411902509348,
+     "ok": true,
+     "from": "Sd, Cms",
+     "unit": "ft3"
+    },
+    "vd": {
+     "published": 6.0,
+     "computed": 6.04,
+     "rel_dev": 0.006666666666666599,
+     "rel_tol": 0.03498896247240618,
+     "ok": true,
+     "from": "Sd, Xmax"
+    }
+   }
+  },
+  "dayton_ps95-8": {
+   "model": "Dayton Audio PS95-8",
+   "checks": {
+    "fs": {
+     "published": 119.8,
+     "computed": 120.7244528020893,
+     "rel_dev": 0.007716634408091005,
+     "rel_tol": 0.014945555596112431,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.8,
+     "computed": 0.8015307125195337,
+     "rel_dev": 0.0019133906494170905,
+     "rel_tol": 0.039047854576291494,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.72,
+     "computed": 0.7212792127921279,
+     "rel_dev": 0.0017766844335109777,
+     "rel_tol": 0.012646560384430582,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 0.94,
+     "computed": 0.8975209825050001,
+     "rel_dev": -0.04519044414361684,
+     "rel_tol": 0.04518183176481449,
+     "ok": false,
+     "from": "Sd, Cms",
+     "unit": "L"
+    },
+    "vd": {
+     "published": 7.08,
+     "computed": 7.075,
+     "rel_dev": -0.0007062146892655718,
+     "rel_tol": 0.022472999141562356,
+     "ok": true,
+     "from": "Sd, Xmax"
+    }
+   }
+  },
+  "dayton_rs75-4": {
+   "model": "Dayton Audio RS75-4",
+   "checks": {
+    "fs": {
+     "published": 177.0,
+     "computed": 178.83706790483492,
+     "rel_dev": 0.010378914716581589,
+     "rel_tol": 0.0290243537065571,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.97,
+     "computed": 0.9386753188917069,
+     "rel_dev": -0.032293485678652645,
+     "rel_tol": 0.0745382000230393,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.83,
+     "computed": 0.8301931649331352,
+     "rel_dev": 0.00023272883510272457,
+     "rel_tol": 0.010560907015315337,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 0.14,
+     "computed": 0.14707526399999998,
+     "rel_dev": 0.05053759999999974,
+     "rel_tol": 0.1559920634920635,
+     "ok": true,
+     "from": "Sd, Cms",
+     "unit": "L"
+    },
+    "vd": {
+     "published": 1.31,
+     "computed": 1.3200000000000003,
+     "rel_dev": 0.007633587786259666,
+     "rel_tol": 0.0909380060143419,
+     "ok": true,
+     "from": "Sd, Xmax"
+    }
+   }
+  },
+  "dayton_rs100-4": {
+   "model": "Dayton Audio RS100-4",
+   "checks": {
+    "fs": {
+     "published": 84.8,
+     "computed": 84.24552822020118,
+     "rel_dev": -0.006538582308948326,
+     "rel_tol": 0.009415624322652612,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.66,
+     "computed": 0.6796904860596783,
+     "rel_dev": 0.029834069787391337,
+     "rel_tol": 0.18960460794872816,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.53,
+     "computed": 0.5242990654205608,
+     "rel_dev": -0.010756480338564578,
+     "rel_tol": 0.01585523935612622,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 1.45,
+     "computed": 1.467142004685,
+     "rel_dev": 0.011822072196551625,
+     "rel_tol": 0.04230523343741283,
+     "ok": true,
+     "from": "Sd, Cms",
+     "unit": "L"
+    },
+    "vd": {
+     "published": 14.1,
+     "computed": 14.12,
+     "rel_dev": 0.0014184397163119478,
+     "rel_tol": 0.017462529885680995,
+     "ok": true,
+     "from": "Sd, Xmax"
+    }
+   }
+  },
+  "dayton_nd91-4": {
+   "model": "Dayton Audio ND91-4",
+   "checks": {
+    "fs": {
+     "published": 74.0,
+     "computed": 74.14193160595595,
+     "rel_dev": 0.001917994675080248,
+     "rel_tol": 0.014569256756756757,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.45,
+     "computed": 0.45550789633492406,
+     "rel_dev": 0.012239769633164643,
+     "rel_tol": 0.042091090748751496,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.41,
+     "computed": 0.4068230277185501,
+     "rel_dev": -0.007748712881585074,
+     "rel_tol": 0.022353282183302584,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 1.4,
+     "computed": 1.2585284812800002,
+     "rel_dev": -0.10105108479999991,
+     "rel_tol": 0.07421209273182958,
+     "ok": false,
+     "from": "Sd, Cms",
+     "unit": "L"
+    },
+    "vd": {
+     "published": 12.2,
+     "computed": 13.983999999999998,
+     "rel_dev": 0.14622950819672131,
+     "rel_tol": 0.016612662715234275,
+     "ok": false,
+     "from": "Sd, Xmax"
+    }
+   }
+  },
+  "sb_sb10pgc21-4": {
+   "model": "SB Acoustics SB10PGC21-4",
+   "checks": {
+    "fs": {
+     "published": 89.0,
+     "computed": 89.08173978411655,
+     "rel_dev": 0.0009184245406352876,
+     "rel_tol": 0.01673953141280167,
+     "ok": true,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 1.01,
+     "computed": 1.0063548671204388,
+     "rel_dev": -0.0036090424550111466,
+     "rel_tol": 0.0866097586572441,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qms": {
+     "published": 11.2,
+     "computed": 11.184069846779664,
+     "rel_dev": -0.0014223351089585057,
+     "rel_tol": 0.06365369181380418,
+     "ok": true,
+     "from": "fs, Mms, Rms"
+    },
+    "qts": {
+     "published": 0.92,
+     "computed": 0.9264537264537265,
+     "rel_dev": 0.007014920058398211,
+     "rel_tol": 0.010345058867981812,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 1.2,
+     "computed": 1.1789001629999998,
+     "rel_dev": -0.017583197500000036,
+     "rel_tol": 0.1130896686159844,
+     "ok": true,
+     "from": "Sd, Cms",
+     "unit": "L"
+    }
+   }
+  },
+  "tb_w3-1364sa": {
+   "model": "Tang Band W3-1364SA",
+   "checks": {
+    "fs": {
+     "published": 105.0,
+     "computed": 105.68141183356701,
+     "rel_dev": 0.0064896365101621,
+     "rel_tol": 0.006383377425044092,
+     "ok": false,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.77,
+     "computed": 0.7679448708775051,
+     "rel_dev": -0.002668998860383076,
+     "rel_tol": 0.02486291486291486,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.59,
+     "computed": 0.5875692307692307,
+     "rel_dev": -0.004119947848761463,
+     "rel_tol": 0.013907288720027923,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 1.88,
+     "computed": 1.8825633792,
+     "rel_dev": 0.001363499574468241,
+     "rel_tol": 0.06429537693722091,
+     "ok": true,
+     "from": "Sd, Cms",
+     "unit": "L"
+    }
+   }
+  },
+  "tb_w3-1878": {
+   "model": "Tang Band W3-1878",
+   "checks": {
+    "fs": {
+     "published": 75.0,
+     "computed": 77.34721925540263,
+     "rel_dev": 0.031296256738701844,
+     "rel_tol": 0.01928475830577862,
+     "ok": false,
+     "from": "Mms, Cms"
+    },
+    "qes": {
+     "published": 0.34,
+     "computed": 0.33131993912926433,
+     "rel_dev": -0.025529590796281476,
+     "rel_tol": 0.05639043810726438,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.28,
+     "computed": 0.28248756218905474,
+     "rel_dev": 0.008884150675195324,
+     "rel_tol": 0.030581912808022485,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 3.08,
+     "computed": 3.0751440384,
+     "rel_dev": -0.001576610909091003,
+     "rel_tol": 0.06310955990160053,
+     "ok": true,
+     "from": "Sd, Cms",
+     "unit": "L"
+    }
+   }
+  },
+  "visaton_b80-8": {
+   "model": "Visaton B 80 - 8 Ohm",
+   "checks": {
+    "qes": {
+     "published": 0.69,
+     "computed": 0.741614695452731,
+     "rel_dev": 0.07480390645323332,
+     "rel_tol": 0.039634370344166045,
+     "ok": false,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.63,
+     "computed": 0.6240581717451523,
+     "rel_dev": -0.009431473420393188,
+     "rel_tol": 0.014563539980929109,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 1.8,
+     "computed": 1.572037742798231,
+     "rel_dev": -0.12664569844542728,
+     "rel_tol": 0.08732323232323233,
+     "ok": false,
+     "from": "Sd, Cms derivada de fs y Mms",
+     "unit": "L"
+    }
+   }
+  },
+  "visaton_frs8m-8": {
+   "model": "Visaton FRS 8 M - 8 Ohm",
+   "checks": {
+    "qes": {
+     "published": 0.58,
+     "computed": 0.6361725123519332,
+     "rel_dev": 0.09684915922747117,
+     "rel_tol": 0.07234291187739465,
+     "ok": false,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 0.49,
+     "computed": 0.4919371727748691,
+     "rel_dev": 0.003953413826263574,
+     "rel_tol": 0.017750180117248267,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 1.1,
+     "computed": 1.074455358328533,
+     "rel_dev": -0.02322240151951549,
+     "rel_tol": 0.1457150818530129,
+     "ok": true,
+     "from": "Sd, Cms derivada de fs y Mms",
+     "unit": "L"
+    }
+   }
+  },
+  "visaton_fr10hm-8": {
+   "model": "Visaton FR 10 HM - 8 Ohm",
+   "checks": {
+    "qes": {
+     "published": 1.91,
+     "computed": 1.8074056950212667,
+     "rel_dev": -0.05371429580038389,
+     "rel_tol": 0.06606881363606404,
+     "ok": true,
+     "from": "fs, Mms, Re, Bl"
+    },
+    "qts": {
+     "published": 1.44,
+     "computed": 1.4422948717948716,
+     "rel_dev": 0.0015936609686608705,
+     "rel_tol": 0.005656868421926334,
+     "ok": true,
+     "from": "Qes, Qms"
+    },
+    "vas": {
+     "published": 2.0,
+     "computed": 2.2279446468228903,
+     "rel_dev": 0.11397232341144514,
+     "rel_tol": 0.3261904761904762,
+     "ok": true,
+     "from": "Sd, Cms derivada de fs y Mms",
+     "unit": "L"
+    }
+   }
+  }
+ },
+ "summary": {
+  "n_drivers": 13,
+  "n_checks": 57,
+  "failed": {
+   "dayton_pc68-8": [
+    "vas"
+   ],
+   "dayton_ps95-8": [
+    "vas"
+   ],
+   "dayton_nd91-4": [
+    "vas",
+    "vd"
+   ],
+   "tb_w3-1364sa": [
+    "fs"
+   ],
+   "tb_w3-1878": [
+    "fs"
+   ],
+   "visaton_b80-8": [
+    "qes",
+    "vas"
+   ],
+   "visaton_frs8m-8": [
+    "qes"
+   ]
+  }
+ }
+}
