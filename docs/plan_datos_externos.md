@@ -102,9 +102,12 @@ los necesita.
 - **Chojnacki (2024)** (CC BY 4.0): midió 10 unidades de cada uno de cinco microaltavoces (más
   pequeños que 2"; fuera del alcance de este catálogo) con el método de masa añadida. El texto
   informa coeficientes de variación de casi 20 % en Mms y 10 % en Cms (CDMG), 17 % en Cms y 8 % en Bl
-  (RECT), y desplazamientos de fs de alrededor de 5 %. Los valores por parámetro están solo en una
-  figura alojada en `mdpi-res.com`, que no está permitido en este entorno. Los datos crudos están
-  disponibles "a pedido al autor". No cierra B2: son otros altavoces.
+  (RECT), y desplazamientos de fs de alrededor de 5 %. Los valores por parámetro están solo en la
+  Fig. 6; en la copia del PDF de `pdfs.semanticscholar.org` (leída el 2026-12-10) las barras de Bl
+  de los cinco modelos quedan por debajo del 10 %. Los datos crudos están disponibles "a pedido al
+  autor". Su referencia [5] es Laurin y Reichard (2008), que resume como "the typical variation in
+  parameters may reach 5–15%". No cierra B2: son otros altavoces y la cita es indirecta, pero
+  σ_Bl = 30,6 % queda muy por encima de ambas fuentes.
 - **Laurin y Reichard (2008)**: `www.aes.org` responde 403 a los accesos automáticos. Sigue
   pendiente que el autor consiga el texto.
 
