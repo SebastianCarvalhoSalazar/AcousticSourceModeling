@@ -14,8 +14,14 @@ de 4096 puntos a 48 kHz (Δf = 11,72 Hz) entre 20 Hz y 4000·√2 Hz = 5657 Hz: 
 debajo hasta 20 Hz para evaluar la excursión fuera de banda. U se guarda en complex64 (7 cifras
 significativas, muy por encima de la exactitud del modelo) para que el archivo pese ~7 MB y no ~14 MB.
 
-Uso: python experiments/banco_fuentes.py [directorio_salida]
-     (por defecto ../AcousticBeamforming/data/source_banks)
+Banco para la matriz 8 × 8 (``pc68_sigma_bl_306_n64.npz``): el mismo escenario σ_Bl = 30,6 %, la misma
+semilla y los mismos tercios de octava, con 64 unidades por arreglo en vez de 16 (120 arreglos, 7680 unidades).
+Lo usa el diseño de dirección variable de AcousticBeamforming (``experiments/matriz_direccion.py``). Con la misma
+semilla, las unidades se sortean en el mismo orden: las 16 primeras del arreglo 0 son las 16 del arreglo 0 de
+``pc68_sigma_bl_306.npz`` (salvo los rechazos, que se cuentan sobre todo el sorteo).
+
+Uso: python experiments/banco_fuentes.py [directorio_salida] [--solo-matriz]
+     (por defecto ../AcousticBeamforming/data/source_banks; --solo-matriz escribe solo el banco de 64 unidades)
 """
 
 from __future__ import annotations
@@ -62,8 +68,23 @@ def fir_config() -> dict:
             "notes": cfg["notes"] + f"; rejilla FFT {FIR_FS:g} Hz / {FIR_NFFT} puntos para filtros FIR; U en complex64"}
 
 
-def main(out: Path) -> None:
+MATRIZ_N = 64
+
+
+def matriz_config() -> dict:
+    cfg = configs()["pc68_sigma_bl_306.npz"]
+    return {**cfg, "n_sources": MATRIZ_N,
+            "notes": cfg["notes"] + f"; {MATRIZ_N} unidades por arreglo para la matriz 8 × 8"}
+
+
+def main(out: Path, solo_matriz: bool = False) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    bank, _ = build_bank(matriz_config(), CONFIG.parent)
+    bank.save(out / "pc68_sigma_bl_306_n64.npz")
+    print(f"pc68_sigma_bl_306_n64.npz: {bank.u.shape[0]} arreglos × {bank.u.shape[1]} unidades, "
+          f"{bank.f.size} frecuencias")
+    if solo_matriz:
+        return
     for name, cfg in configs().items():
         bank, _ = build_bank(cfg, CONFIG.parent)
         bank.save(out / name)
@@ -77,4 +98,6 @@ def main(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "AcousticBeamforming" / "data" / "source_banks")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(Path(args[0]) if args else ROOT.parent / "AcousticBeamforming" / "data" / "source_banks",
+         solo_matriz="--solo-matriz" in sys.argv)
