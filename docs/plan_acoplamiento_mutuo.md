@@ -9,8 +9,10 @@ Estado: **plan propuesto, sin implementar en los bancos**. Están hechas:
   en la §4f.
 
 **Conclusión del escenario 1** (simulación): con el criterio fijado antes de calcular, el
-acoplamiento mutuo es despreciable para todos los filtros actuales. Las fases 1–4 no hacen falta
-para el diseño actual; quedan como trabajo opcional.
+acoplamiento mutuo es despreciable para todos los filtros del arreglo lineal de 16 unidades. Las
+fases 1–4 no hacen falta para ese diseño; quedan como trabajo opcional. **La matriz 8 × 8 de
+AcousticBeamforming (64 unidades, más vecinas a la misma distancia) no se evaluó**: allí el
+acoplamiento sigue siendo un supuesto del modelo, no un resultado.
 Los números de la fase 0 son **estimaciones de un modelo**, no resultados experimentales. Ningún
 arreglo se ha construido ni medido.
 
