@@ -7,6 +7,7 @@
 | [`arquitectura.md`](arquitectura.md) | Decisiones de arquitectura y plan de trabajo con estados y criterios de aceptación |
 | [`datos.md`](datos.md) | Procedencia de mediciones, datasheets y salidas de referencia |
 | [`plan_datos_externos.md`](plan_datos_externos.md) | Plan y estado de las verificaciones con datos publicados de otros altavoces (catálogo de 2–4", V1–V4) |
+| [`plan_acoplamiento_mutuo.md`](plan_acoplamiento_mutuo.md) | Plan (sin implementar) para modelar el acoplamiento mutuo de radiación entre los altavoces del arreglo; literatura, estimación preliminar y decisiones pendientes |
 | [`integracion.md`](integracion.md) | Contrato `.npz` con AcousticBeamforming (idéntico en ambos repositorios) |
 | [`referencias.md`](referencias.md) | Bibliografía con estado de verificación (idéntico en ambos repositorios) |
 | [`resultados/`](resultados/) | Salidas de los scripts de `experiments/` (JSON y figuras) |
@@ -34,6 +35,7 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | Los bancos de fuentes son reproducibles con su semilla | `simulation/source_bank.py` | `tests/test_source_bank.py` | AcousticBeamforming, `data/source_banks/` |
 | El generador desde configuración reproduce los bancos publicados y exige la procedencia de Bl y de los σ | `simulation/bank_builder.py`, `experiments/configs/banco_pc68.json` | `tests/test_bank_builder.py` | AcousticBeamforming, `data/source_banks/` |
 | Las unidades sorteadas no dependen de las frecuencias: el banco para filtros FIR (rejilla FFT de 48 kHz y 4096 puntos, U en complex64) tiene las mismas unidades que el de tercios de octava | `experiments/banco_fuentes.py` (`fir_config`) | `tests/test_source_bank.py::test_units_do_not_depend_on_frequency_grid`, `tests/test_bank_builder.py::test_fir_bank_reproduces_published_bank` | AcousticBeamforming, `data/source_banks/pc68_sigma_bl_306_fft4096.npz` |
+| Estimación preliminar del acoplamiento mutuo: la integral de Rayleigh coincide con el balance de potencia (< 10⁻⁷); con 16 PC68-4 nominales la velocidad cambia ≤ 3,8 % y el contraste de los diseños regularizados < 0,05 dB (arreglo nominal, sin validar experimentalmente) | `experiments/acoplamiento_preliminar.py` | `tests/test_acoplamiento_preliminar.py` | `resultados/acoplamiento_preliminar.json` |
 | Los números de `auditoria.md` coinciden con el JSON regenerado | — | `tests/test_docs_consistency.py` | — |
 
 ## Cómo reproducir todo
