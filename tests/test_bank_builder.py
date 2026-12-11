@@ -122,3 +122,27 @@ def test_mouth_volume_velocity_is_sd_times_diaphragm_velocity():
         np.array([125.0, 1000.0]))
     assert np.allclose(r.u_mouth, ts.sd * r.u_diaphragm)
     assert np.allclose(r.excursion_peak, np.sqrt(2) * np.abs(r.u_mouth) / (r.omega * ts.sd))
+
+
+MATRIZ_BANK = SIBLING_BANK.with_name("pc68_sigma_bl_306_n64.npz")
+
+
+@pytest.mark.skipif(not MATRIZ_BANK.exists(), reason="AcousticBeamforming no está junto a este repositorio")
+def test_matriz_bank_reproduces_published_bank():
+    """El banco de 64 unidades por arreglo (matriz 8 × 8) se regenera con experiments/banco_fuentes.py: mismo
+    escenario, semilla y frecuencias que pc68_sigma_bl_306.npz; sus 16 primeras unidades del arreglo 0 son las
+    del banco de 16."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("banco_fuentes", ROOT / "experiments" / "banco_fuentes.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    cfg = mod.matriz_config()
+    ref = np.load(MATRIZ_BANK)
+    assert ref["U"].shape == (120, 64, 16)
+    base = np.load(SIBLING_BANK.with_name("pc68_sigma_bl_306.npz"))
+    assert np.array_equal(ref["f"], base["f"])
+    assert json.loads(str(ref["metadata"]))["sigma_rel"] == json.loads(str(base["metadata"]))["sigma_rel"]
+    assert np.allclose(ref["U"][0, :16], base["U"][0], rtol=1e-12, atol=0)
+    bank, _ = build_bank(cfg, CONFIG.parent)
+    assert np.allclose(bank.u, ref["U"], rtol=1e-8, atol=0)
