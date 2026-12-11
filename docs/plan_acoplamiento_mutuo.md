@@ -1,8 +1,16 @@
 # Plan: acoplamiento mutuo de radiación entre los altavoces del arreglo
 
-Estado: **plan propuesto, sin implementar**. Solo está hecha la fase 0: una estimación preliminar
-reproducible (`experiments/acoplamiento_preliminar.py`, resultados en
-`resultados/acoplamiento_preliminar.json`, protegida por `tests/test_acoplamiento_preliminar.py`).
+Estado: **plan propuesto, sin implementar en los bancos**. Están hechas:
+- la fase 0, una estimación preliminar reproducible (`experiments/acoplamiento_preliminar.py`,
+  resultados en `resultados/acoplamiento_preliminar.json`, protegida por
+  `tests/test_acoplamiento_preliminar.py`);
+- el escenario 1 de la §6 con variación entre unidades (`experiments/acoplamiento_variabilidad.py`,
+  `resultados/acoplamiento_variabilidad.json`, `tests/test_acoplamiento_variabilidad.py`), resumido
+  en la §4f.
+
+**Conclusión del escenario 1** (simulación): con el criterio fijado antes de calcular, el
+acoplamiento mutuo es despreciable para todos los filtros actuales. Las fases 1–4 no hacen falta
+para el diseño actual; quedan como trabajo opcional.
 Los números de la fase 0 son **estimaciones de un modelo**, no resultados experimentales. Ningún
 arreglo se ha construido ni medido.
 
@@ -125,8 +133,8 @@ Son valores del **arreglo nominal**, no las medianas sobre 80 arreglos de `etapa
 preliminar: los diseños regularizados (robusto, Tikhonov) cambian menos de 0,05 dB. La
 pseudoinversa, que en graves necesita tensiones enormes y opuestas entre vecinos, pierde casi todo
 el contraste por debajo de 1 kHz. Es el mismo mecanismo por el que ya pierde el contraste con la
-variación entre unidades: cualquier error de modelo pequeño la rompe. Esto aún no dice nada del
-caso con variación entre unidades **y** acoplamiento a la vez (fase 4).
+variación entre unidades: cualquier error de modelo pequeño la rompe. El caso con variación entre unidades
+**y** acoplamiento a la vez está en la §4f.
 
 **e) ¿Se puede medir?** Cambio de |Ze| de una unidad por el acoplamiento (una cara / dos caras):
 
@@ -142,6 +150,39 @@ montaje, solo se invierte la polaridad de la vecina) separaría el acoplamiento 
 entre unidades y del montaje. Esa diferencia (~1,5 % con una cara y ~2,9 % con dos a 130 Hz) también
 serviría para decidir D1. No se sabe si la repetibilidad de REW con este montaje alcanza para
 distinguir 1,5 %: hay que medirla antes (fase 5).
+
+**f) Escenario 1: filtros actuales en arreglos con variación entre unidades y acoplamiento.**
+Es la prueba que decide si hace falta implementar el resto.
+
+Procedimiento:
+- Se reconstruyen los TS de cada unidad de los bancos publicados (misma semilla). Sin acoplamiento
+  reproducen la U del banco: error relativo 0 en tercios de octava y < 10⁻⁷ en el banco FFT, que se
+  guarda en complex64.
+- Sin acoplamiento, la evaluación reproduce el desempeño publicado del diseño robusto en las 16 bandas
+  (contraste p50 y excursión p95). Por ejemplo, 15,50 dB a 1 kHz (p5–p95 14,7–16,2).
+- Se aplican las tensiones de los filtros actuales, diseñados sin acoplamiento con los arreglos 0–39,
+  a los 80 arreglos de evaluación con 0, 1 y 2 caras acopladas.
+- Criterio fijado antes de calcular (§6): despreciable si la mediana del contraste cambia menos de
+  0,5 dB y el p95 de la excursión menos del 5 %, en todas las bandas.
+
+| Filtro | Máx. \|Δ mediana del contraste\| (1 cara / 2 caras) | Máx. \|Δ excursión p95\| (2 caras) | ¿Despreciable? |
+|---|---|---|---|
+| Robusto | 0,05 / 0,12 dB (2 kHz) | 0,4 % | Sí |
+| Robusto con Xmax = 2,0 mm | 0,05 / 0,12 dB (2 kHz) | 0,4 % | Sí |
+| Tikhonov β = 10⁻³ | 0,05 / 0,12 dB (2 kHz) | 0,5 % | Sí |
+| Pseudoinversa | 0,05 / 0,12 dB (2 kHz) | 1,1 % | Sí, porque la variación entre unidades ya la había destruido (contraste p50 entre −0,8 y 0,1 dB por debajo de 1,6 kHz) |
+| FIR de `fir_pc68.json` (bins de 125 Hz a 4 kHz) | 0,07 / 0,14 dB (1,9 kHz) | 0,9 % | Sí |
+
+Detalle del diseño robusto con dos caras acopladas:
+- Por arreglo, el cambio del contraste está entre −0,07 y +0,07 dB (p5–p95) a 125 Hz; el peor
+  arreglo cambia 0,33 dB.
+- El nivel en la zona brillante baja como máximo un 2,4 % (−0,2 dB) a 125 Hz. Esa diferencia la
+  absorbe la ecualización común.
+- Con Xmax, la excursión p95 a 125 Hz pasa de 1,917 a 1,918 mm, por debajo de 2,0 mm.
+
+Lectura: el acoplamiento pesa en la pseudoinversa del arreglo nominal (§4d), pero los diseños que
+se usan ya son robustos a errores de modelo mayores. Además, el acoplamiento cambia la velocidad de
+los diafragmas mucho menos que la variación entre unidades (≤ 3,8 % frente a σ_Bl = 30,6 %).
 
 ## 5. Plan de implementación
 
@@ -201,6 +242,9 @@ Los umbrales se fijan **antes** de calcular (D4). Propuesta, para que el autor l
 - el acoplamiento es despreciable para un método si la mediana del contraste cambia menos de 0,5 dB
   y el p95 de la excursión menos del 5 %, en las 16 bandas.
 
+El escenario 1 ya está hecho (§4f) con este criterio; los escenarios 2 y 3 solo hacen falta si se
+implementan las fases 1–4.
+
 Escenarios, todos sobre los 80 arreglos de evaluación, con variación entre unidades y en todas las
 etapas de `etapas.json` (normal, pseudoinversa nominal y real, Tikhonov, robusto, Xmax, FIR, FIR con
 ecualización):
@@ -232,7 +276,8 @@ añadiría un selector con o sin acoplamiento solo después de la fase 4.
   - O guardar los TS de cada unidad, y que AcousticBeamforming calcule G llamando a ASM. Esto rompe
     la independencia entre los dos paquetes, que hoy solo comparten el `.npz`.
   - Recomendación: guardar G, complex64 en la rejilla FFT.
-- **D4. Umbrales de "despreciable"**: confirmar o cambiar los de la §6 antes de la fase 4.
+- **D4. Umbrales de "despreciable"**: el escenario 1 usó los de la §6 (propuestos y aceptados al
+  pedir la prueba). Con todos los filtros, el cambio queda por debajo de un tercio del umbral.
 
 ## 8. Qué no se puede afirmar con lo que hay
 
