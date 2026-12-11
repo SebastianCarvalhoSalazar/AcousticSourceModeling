@@ -9,6 +9,8 @@
    lejano omite.
 4. Sin acoplamiento, el sistema del script da exactamente las velocidades de ``LoudspeakerSystem``.
 5. docs/resultados/acoplamiento_preliminar.json se regenera con experiments/acoplamiento_preliminar.py.
+6. La integral de Rayleigh coincide, parte real e imaginaria, con la solución en serie de Pritchard tal como la
+   da Beranek y Mellow (2012), ec. 13.339, y su límite ka ≪ 1, d ≫ a coincide con la ec. 13.340.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from scipy.integrate import quad
-from scipy.special import j0, j1
+from scipy.special import factorial, gamma, j0, j1, jv, spherical_jn, spherical_yn
 
 from acoustic_source_modeling.models.source import LoudspeakerSystem
 from acoustic_source_modeling.physics.air import AirProperties
@@ -68,6 +70,36 @@ def test_quadrature_converges_and_far_field_limit():
     assert all(e2 < e1 for e1, e2 in pairwise(err))
     with pytest.raises(ValueError):
         mod.z12_rayleigh(1000.0, 2 * A, A, RHO, C)
+
+
+def _z12_series(f: float, d: float, n: int = 30) -> complex:
+    """Impedancia mutua específica (Pa·s/m) por la serie de Beranek y Mellow (2012), ec. 13.339 (Pritchard, 1960):
+    Z12 = (2ρc/√π) Σ_m Σ_n (a/d)^{m+n} Γ(m+n+1/2) J_{m+1}(ka) J_{n+1}(ka) h⁽²⁾_{m+n}(kd) / (m! n!)."""
+    k = 2 * np.pi * f / C
+    s = 0j
+    for m in range(n):
+        for q in range(n):
+            h2 = spherical_jn(m + q, k * d) - 1j * spherical_yn(m + q, k * d)
+            s += ((A / d) ** (m + q) * gamma(m + q + 0.5) * jv(m + 1, k * A) * jv(q + 1, k * A)
+                  / (factorial(m) * factorial(q)) * h2)
+    return 2 * RHO * C / np.sqrt(np.pi) * s
+
+
+@pytest.mark.parametrize("d", [0.089, 0.178])
+@pytest.mark.parametrize("f", [125.0, 1000.0, 4000.0, 8000.0])
+def test_rayleigh_matches_beranek_mellow_series(f, d):
+    """Z12 mecánica = S·Z12 específica; la serie converge para d > 2a."""
+    z = mod.z12_rayleigh(f, d, A, RHO, C) / (np.pi * A**2)
+    assert abs(z / _z12_series(f, d) - 1) < 1e-9
+
+
+def test_far_field_low_ka_limit_beranek_mellow():
+    """Ec. 13.340: con ka ≪ 1 y d ≫ a, Z12 → ρc (ka)²/2 · (sin kd + j cos kd)/kd."""
+    f, d = 50.0, 1.0
+    k = 2 * np.pi * f / C
+    lim = RHO * C * (k * A) ** 2 / 2 * (np.sin(k * d) + 1j * np.cos(k * d)) / (k * d)
+    assert abs(_z12_series(f, d) / lim - 1) < 1e-3
+    assert abs(mod.z12_rayleigh(f, d, A, RHO, C) / (np.pi * A**2) / lim - 1) < 1e-3
 
 
 @needs_bank

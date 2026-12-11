@@ -40,17 +40,16 @@ Mismos estados que `referencias.md`: texto revisado, metadatos, metadatos parcia
 |---|---|---|
 | B. Gazengel y P. Herzog, "Part 4.2: Elementary acoustic loads of a loudspeaker", curso de electroacústica, Le Mans Université, CC BY-NC-SA 2.0 FR, https://electroacoustique.univ-lemans.fr/cours/pdf/grain_42en.pdf (SHA-256 `6dee4f79a9172b5e90ab802e5abca5147486db543cc7fcb0bd2346fb9bf62951`, consultado el 2026-12-11) | §6: cada superficie soporta su propia reacción más la presión de las vecinas; forma matricial p = Z·W; "the non-diagonal terms ('mutual' impedances) are essential in the case of several sources", con el arreglo en línea como ejemplo. Monopolo en semiespacio p = jωρw e^{−jkr}/(Ωr), Ω = 2π | Texto revisado |
 | A. Ozgurluk, K. Oguz, A. Atalar y H. Koymen, "Mutual Radiation Impedance of Uncollapsed CMUT Cells with Different Radii", arXiv:1512.05543, 2015, https://arxiv.org/pdf/1512.05543 (SHA-256 `32879118d7da9b2c17d2132a4b94008077581cefc08e2083cf0a13f9027847ff`) | Ec. (2): para discos iguales, Z12/(ρcπa²) ≈ A(ka)·(sin kd + j cos kd)/kd para ka < 5,5: la misma dependencia en kd que la aproximación de campo lejano de la §3. Atribuye la solución en serie a Porter (discos flexibles iguales) y a Chan (radios distintos). La impedancia mutua es "oscillatory and slowly decaying" con la distancia, por lo que hay que acoplar todas las parejas, no solo las vecinas. **Sus discos son flexibles y empotrados, no pistones rígidos**: su polinomio A(ka) no se usa | Texto revisado |
-| W. Pritchard, "Mutual acoustic impedance between radiators in an infinite rigid plane", *J. Acoust. Soc. Am.* 32(6), 730–737, 1960, doi:10.1121/1.1908199 | Solución en serie para pistones circulares iguales en pantalla infinita y su aproximación de campo lejano | Metadatos. **El texto no se leyó**: no se sabe si la aproximación de la §3 coincide con la suya, término a término |
+| W. Pritchard, "Mutual acoustic impedance between radiators in an infinite rigid plane", *J. Acoust. Soc. Am.* 32(6), 730–737, 1960, doi:10.1121/1.1908199 | Solución en serie para pistones circulares iguales en pantalla infinita y su aproximación de campo lejano | Metadatos. El artículo no se leyó; su serie se revisó tal como la reproduce Beranek y Mellow §13.18 (ref. [40] del cap. 13) |
 | D. T. Porter, "Self- and mutual-radiation impedance and beam patterns for flexural disks in a rigid plane", *J. Acoust. Soc. Am.* 36, 1154–1161, 1964, doi:10.1121/1.1919177 | Discos flexibles; para ka pequeño y separación grande se reduce al pistón | Metadatos |
 | K. C. Chan, "Mutual acoustic impedance between flexible disks of different sizes in an infinite rigid plane", *J. Acoust. Soc. Am.* 42, 1060–1063, 1967 | Radios distintos | Metadatos parciales (título según la lista de referencias de Ozgurluk et al.) |
 | T. Arase, *J. Acoust. Soc. Am.* 36, 1521–1525, 1964 | Pistones cuadrados y rectangulares | Metadatos parciales |
 | O. Jacobsen, *J. Audio Eng. Soc.* 24(2), 1976 (título no confirmado) | Impedancia de radiación propia y mutua en altavoces; según el resumen del buscador, la mutua es decisiva en una caja ventilada por debajo de la resonancia del puerto | Metadatos parciales |
-| L. Beranek y T. Mellow, *Acoustics: Sound Fields and Transducers*, 2012, §13.18 "Mutual radiation impedance between rigid circular pistons in an infinite baffle" | Tratamiento de libro de texto del caso exacto que interesa aquí | Solo el título de la sección (índice). **El texto no se leyó**; los extractos revisados de este libro son de los cap. 4, 6 y 13 (§13.101–13.118) |
+| L. Beranek y T. Mellow, *Acoustics: Sound Fields and Transducers*, 2012, §13.18 "Mutual radiation impedance between rigid circular pistons in an infinite baffle", pp. 621–626 (PDF del cap. 13 en el Drive del autor, SHA-256 `f5dd554eb669e24235daa9d3c081de378f2469f0216b6727efcd74d44bcc1dfd`) | Ec. 13.335: Z12 = 2ρc[∫_0^{π/2} J1²(ka sinθ)/sinθ·J0(kd sinθ) dθ + …] (impedancia específica): su parte real es la del balance de potencia de la §3 (Z12 mecánica = S·Z12 específica). Ec. 13.339: serie exacta (de Pritchard) en a/d, J_{m+1}(ka) y h⁽²⁾_{m+n}(kd); su primer término (m = n = 0) es la aproximación de campo lejano de la §3. Ec. 13.340: límite ka ≪ 1, d ≫ a | Texto revisado. La integral de Rayleigh de la fase 0 coincide con la ec. 13.339, partes real e imaginaria, con error relativo < 1e-9 (`tests/test_acoplamiento_preliminar.py`) |
 
-Para cerrar la revisión hacen falta dos textos que no son accesibles desde este entorno: **Pritchard
-(1960)** y **Beranek y Mellow §13.18**. Si el autor los aporta, se contrastan con la §3 y la fase 0.
-El plan no depende de ellos: la referencia numérica de la §3 es la integral de Rayleigh, que no usa
-ninguna aproximación tomada de la literatura.
+Beranek y Mellow §13.18 (aportado por el autor) cierra la revisión de la §3: la integral de Rayleigh
+coincide con la serie exacta de la ec. 13.339 y la aproximación de campo lejano es su primer término.
+El artículo original de Pritchard (1960) sigue sin leerse; su serie se conoce por esa reproducción.
 
 ## 3. Formulación
 
@@ -287,4 +286,4 @@ añadiría un selector con o sin acoplamiento solo después de la fase 4.
   - modos del cono por encima de la zona de pistón;
   - pantalla finita;
   - caja trasera.
-- La aproximación de la §3 no se contrastó con el texto de Pritchard ni con Beranek y Mellow §13.18.
+- La aproximación de la §3 se contrastó con Beranek y Mellow §13.18, no con el artículo original de Pritchard.
