@@ -99,8 +99,12 @@ class Units:
 
 
 def mutual_matrix(f: float, pos: np.ndarray, a: float, air: AirProperties) -> np.ndarray:
-    n = pos.size
-    dist = np.abs(pos[:, None] - pos[None, :])
+    """Impedancias mutuas [N s/m] entre pistones coplanares: pos [N] (arreglo lineal, coordenada x) o [N, 3]
+    (centros en el plano de la pantalla). Para discos coplanares la integral solo depende de la distancia."""
+    pos = np.asarray(pos, float)
+    pts = pos[:, None] if pos.ndim == 1 else pos
+    n = len(pts)
+    dist = np.linalg.norm(pts[:, None, :] - pts[None, :, :], axis=-1)
     cache = {}
     Z = np.zeros((n, n), complex)
     for i in range(n):
