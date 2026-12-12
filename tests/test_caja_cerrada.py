@@ -164,3 +164,23 @@ def test_invalid_geometry():
         ClosedBox(0.1, 0.1, 0.0)
     with pytest.raises(ValueError):
         end_correction_factor(1.5)
+
+
+def test_comparison_figures_render_and_are_cited(tmp_path):
+    """Las cuatro figuras de comparación salen del JSON publicado y docs/caja_cerrada.md las enlaza."""
+    pytest.importorskip("matplotlib")
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "figuras_caja_cerrada_comparacion", root / "experiments" / "figuras_caja_cerrada_comparacion.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    paths = mod.main(tmp_path)
+    doc = (root / "docs" / "caja_cerrada.md").read_text(encoding="utf-8")
+    assert len(paths) == 4
+    for p in paths:
+        assert p.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+        assert f"(resultados/{p.name})" in doc, p.name
+        assert (root / "docs" / "resultados" / p.name).exists(), p.name

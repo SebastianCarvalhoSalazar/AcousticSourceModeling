@@ -6,7 +6,9 @@ volumen, las paredes y el forro se barren y no se eligen. Nada de esto es una me
 
 Código: `physics/enclosure.py`; experimento: `experiments/caja_cerrada.py`; resultados:
 [`resultados/caja_cerrada.json`](resultados/caja_cerrada.json) y la figura
-[`resultados/caja_cerrada.png`](resultados/caja_cerrada.png) (`experiments/figura_caja_cerrada.py`); pruebas:
+[`resultados/caja_cerrada.png`](resultados/caja_cerrada.png) (`experiments/figura_caja_cerrada.py`), más cuatro
+figuras de comparación con y sin caja (`experiments/figuras_caja_cerrada_comparacion.py`, leídas del mismo JSON);
+pruebas:
 `tests/test_caja_cerrada.py` (contra el libro) y `tests/test_caja_cerrada_matriz.py` (experimento y cifras de este
 documento).
 
@@ -87,6 +89,11 @@ libre; la ficha da Q_TS = 0,65). Caja de 89 × 89 mm con forro, 2,83 V, nivel en
 
 ![Nivel y excursión con y sin caja](resultados/caja_cerrada.png)
 
+La misma comparación como diferencia con la pantalla. A la derecha, la tensión que lleva la unidad a Xmax, escalando
+linealmente la excursión simulada a 2,83 V: con más tensión hay más margen.
+
+![Diferencia de nivel con la pantalla y tensión para llegar a Xmax](resultados/caja_cerrada_unidad_comparacion.png)
+
 ## 5. Resultados: matriz 8 × 8
 
 Se usa el mismo método publicado: PM robusto recalculado en las 16 bandas, al frente y hacia φ = 40°. El banco con
@@ -99,6 +106,10 @@ caja tiene las mismas 7680 unidades sorteadas (misma semilla y σ). La referenci
 | 10 cm | −0,11 a +0,44 dB | −2,64 a +1,30 dB | ≤ 0,28 dB | 0,25 dB | 0,65 % |
 | 20 cm | −0,01 a +0,24 dB | −1,13 a +0,15 dB | ≤ 0,15 dB | 0,22 dB | 0,66 % |
 | Pantalla, 2 caras (referencia) | — | — | — | 0,90 dB | — |
+
+![Contraste de la matriz con y sin caja](resultados/caja_cerrada_matriz_contraste.png)
+
+![Nivel máximo antes de Xmax en la matriz con y sin caja](resultados/caja_cerrada_matriz_nivel_xmax.png)
 
 El nivel máximo antes de Xmax es el nivel en la zona brillante cuando el filtro se escala hasta que la unidad con más
 excursión llega a Xmax. Se calcula por arreglo y se toma el p5.
@@ -179,6 +190,8 @@ confirmen.
 | 10 cm | 1,08 | 1,7 dB | 5,1 | 1,15 | 2,1 dB | 5,4 |
 | 15 cm | 1,01 | 1,3 dB | 4,7 | 1,07 | 1,6 dB | 5,0 |
 | 20 cm | 0,98 | 1,1 dB | 4,5 | 1,02 | 1,4 dB | 4,7 |
+
+![Acoplamiento con y sin caja, y rizado frente a profundidad](resultados/caja_cerrada_acoplamiento_criterio.png)
 
 - **Con paredes de espesor nulo (89 mm)** el criterio se cumple desde 10 cm.
 - **Con paredes de 12 mm (77 mm interiores)**, 10 cm ya no basta (2,1 dB) y hacen falta unos 15 cm. El espesor de
