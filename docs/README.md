@@ -8,6 +8,7 @@
 | [`datos.md`](datos.md) | Procedencia de mediciones, datasheets y salidas de referencia |
 | [`plan_datos_externos.md`](plan_datos_externos.md) | Plan y estado de las verificaciones con datos publicados de otros altavoces (catálogo de 2–4", V1–V4) |
 | [`plan_acoplamiento_mutuo.md`](plan_acoplamiento_mutuo.md) | Acoplamiento mutuo de radiación entre los altavoces del arreglo: literatura, estimación preliminar, prueba con variación entre unidades en el arreglo lineal y en la matriz 8 × 8, y plan opcional |
+| [`caja_cerrada.md`](caja_cerrada.md) | Caja cerrada detrás de cada unidad (Beranek y Mellow 2012, cap. 7): validación contra el libro, respuesta, excursión frente a Xmax y acoplamiento con una cara en la matriz 8 × 8; criterio de diseño propuesto (§7, sin mediciones); volumen sin decidir |
 | [`integracion.md`](integracion.md) | Contrato `.npz` con AcousticBeamforming (idéntico en ambos repositorios) |
 | [`referencias.md`](referencias.md) | Bibliografía con estado de verificación (idéntico en ambos repositorios) |
 | [`resultados/`](resultados/) | Salidas de los scripts de `experiments/` (JSON y figuras) |
@@ -39,6 +40,8 @@ Cada resultado citado en la documentación sale de un archivo generado por un sc
 | Estimación preliminar del acoplamiento mutuo: la integral de Rayleigh coincide con el balance de potencia (< 10⁻⁷); con 16 PC68-4 nominales la velocidad cambia ≤ 3,8 % y el contraste de los diseños regularizados < 0,05 dB (arreglo nominal, sin validar experimentalmente) | `experiments/acoplamiento_preliminar.py` | `tests/test_acoplamiento_preliminar.py` | `resultados/acoplamiento_preliminar.json` |
 | Con variación entre unidades y acoplamiento mutuo simulado, los filtros actuales del arreglo lineal de 16 (robusto, Xmax, Tikhonov, FIR) cambian la mediana del contraste ≤ 0,14 dB y la excursión p95 ≤ 0,9 %: despreciable con el criterio fijado antes de calcular (simulación, sin medición) | `experiments/acoplamiento_variabilidad.py` | `tests/test_acoplamiento_variabilidad.py` | `resultados/acoplamiento_variabilidad.json` |
 | En la matriz 8 × 8 de AcousticBeamforming, con el mismo criterio: despreciable para todos sus filtros publicados (trayectoria a 1 kHz y casos del video; mediana del contraste ≤ 0,024 dB, excursión p95 ≤ 1,4 %). Con el diseño robusto recalculado en las 16 bandas, despreciable con una cara acoplada; con dos caras, no a 125 Hz al frente (−0,90 dB). Sin acoplamiento reproduce lo publicado; la matriz de impedancias es pasiva y su potencia coincide con la del hemisferio (simulación, sin medición) | `experiments/acoplamiento_matriz.py` | `tests/test_acoplamiento_matriz.py` | `resultados/acoplamiento_matriz.json` |
+| La caja cerrada (`physics/enclosure.py`) reproduce el cap. 7 de Beranek y Mellow (2012): la Tabla 7.2 completa (< 2·10⁻⁴), la Fig. 7.12, el circuito concentrado de la Fig. 7.9 y las ec. 7.7, 7.19, 7.28, 7.49–7.50 y 7.64 | `physics/enclosure.py`, `models/source.py` (`rear`) | `tests/test_caja_cerrada.py` | — |
+| Con una caja cerrada por unidad en la matriz 8 × 8 (89 × 89 mm, 5–20 cm, con forro) y el diseño robusto recalculado, el acoplamiento que queda (cara delantera) cambia el contraste ≤ 0,25 dB: despreciable. La caja cambia el contraste y el nivel antes de Xmax solo por debajo de 250 Hz (simulación, caja sin decidir) | `experiments/caja_cerrada.py`, `experiments/figura_caja_cerrada.py`, `experiments/figuras_caja_cerrada_comparacion.py` | `tests/test_caja_cerrada_matriz.py` | `resultados/caja_cerrada.json`, figuras `resultados/caja_cerrada*.png` |
 | Los números de `auditoria.md` coinciden con el JSON regenerado | — | `tests/test_docs_consistency.py` | — |
 
 ## Cómo reproducir todo
@@ -54,6 +57,9 @@ python experiments/tabla_sigma_tesis.py               # docs/resultados/ (V3: ta
 python experiments/figuras_v2_v3.py                   # docs/resultados/ (figuras de V2 y V3)
 python experiments/banco_fuentes.py                   # ../AcousticBeamforming/data/source_banks/
 python experiments/bancos_v4.py                       # ídem, bancos de V4 (PC68-4, PC83-4, PS95-8 de Dayton)
+python experiments/caja_cerrada.py ../AcousticBeamforming docs/resultados/caja_cerrada.json   # caja cerrada (~3 min)
+python experiments/figura_caja_cerrada.py             # docs/resultados/caja_cerrada.png
+python experiments/figuras_caja_cerrada_comparacion.py  # docs/resultados/caja_cerrada_*.png (con y sin caja)
 python -m acoustic_source_modeling.simulation.bank_builder config.json   # banco para otro altavoz o geometría
 octave --no-gui legacy/validacion_2026/pruebas_fisicas.m   # validación del código original
 ```
