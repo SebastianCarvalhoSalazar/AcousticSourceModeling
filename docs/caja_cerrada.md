@@ -126,7 +126,74 @@ excursión llega a Xmax. Se calcula por arreglo y se toma el p5.
 - **También se suponen:** paredes rígidas, pistón rígido, sin fugas, pistón cuadrado equivalente y un forro de
   propiedades tomadas del libro.
 
-## 7. Decisiones del autor
+## 7. Criterio de diseño propuesto (sin mediciones)
+
+En la literatura que se pudo leer no hay un criterio publicado para dimensionar la caja **dentro de un arreglo**. El
+criterio de abajo combina tres cosas, y cada punto dice de cuál sale: la teoría del libro, un ejemplo de diseño
+publicado y los resultados simulados de este documento. Es una hipótesis de trabajo: no hay mediciones que lo
+confirmen.
+
+**Fuentes consultadas:**
+
+| Fuente | Acceso | Qué aporta aquí |
+|---|---|---|
+| Beranek y Mellow (2012), cap. 7 | Leída | Ec. 7.28, 7.48–7.50, 7.56, 7.59; Tabla 7.2; Q_TC > Q_TS (p. 296); forro de 12,5 mm (p. 302) |
+| Zhang, Xiang y Zhu (2024), *Sensors* 24(19), 6277, doi:10.3390/s24196277 | Leída (acceso abierto) | Matriz lineal de 31 altavoces de 1″ con 3,8 cm de separación: "Each driver has an independent cavity with the internal dimensions of 3.6 × 5.8 × 6 cm³". No justifica la caja ni dice si es sellada o si lleva forro |
+| Chojnacki (2024), *Sensors* 24(15), 4958, doi:10.3390/s24154958 | Leída (acceso abierto) | Mide una dispersión de parámetros TS de hasta un 20 % entre unidades del mismo modelo. Plantea, sin probarlo, que con cajas individuales esa dispersión podría pesar más |
+| Small (1972), "Closed-Box Loudspeaker Systems, Part I: Analysis", *J. Audio Eng. Soc.* 20(10), 798–808 | **No consultada** (de pago) | Origen de la síntesis por Q_TC. Aquí se usan las ecuaciones tal como las da el libro |
+| Trabajos de Southampton sobre acoplamiento por la caja en matrices para audio personal | **No accesibles** (el servidor rechaza la descarga) | No se usan |
+
+**Criterio:**
+
+1. **Una caja cerrada por unidad.**
+   - Con ella, el altavoz radia por una sola cara y el acoplamiento es despreciable (§5: ≤ 0,25 dB, frente a
+     0,90 dB en pantalla con dos caras).
+   - Es la única configuración modelada y validada (§2), y la misma topología que usan Zhang et al.
+   - Una caja común queda descartada mientras no se modele (§3).
+2. **El lado interior lo fija la separación de la matriz.** Es la separación menos las paredes, y la profundidad
+   queda como la única variable libre. Zhang et al. muestran el mismo patrón (cavidad de 3,6 cm con 3,8 cm de
+   separación). Esto es una restricción geométrica, no un criterio citado.
+3. **La profundidad se fija con un tope de Q_TC.**
+   - Según el libro, en caja cerrada Q_TC es siempre mayor que Q_TS (p. 296 y ec. 7.59).
+   - Con Q_TS = 0,85 no hay alineación Butterworth (0,707) ni Bessel (0,577) posible, así que la respuesta es
+     Chebyshev (Tabla 7.2) y el criterio es un tope de rizado.
+   - **Se propone un rizado de 2 dB como máximo (Q_TC ≲ 1,1). Este umbral es una decisión del autor, no del libro.**
+     Como referencia, el ejemplo del libro para la ec. 7.56 (f_C = 40 Hz) admite hasta Q_TC = 1,37, unos 2,7 dB.
+4. **Comprobación transitoria (ec. 7.56, p. 319): Q_TC < ω_C/184.**
+   - El libro la da como criterio sugerido.
+   - Con estas f_C (≥ 123 Hz), el límite es 4,2 o más y lo cumplen todas las cajas barridas.
+   - Aquí no restringe nada: la restricción la pone el tope de rizado.
+5. **Forro:** 12,5 mm con Rf·d = 3ρ0c, como sugiere el libro para cajas pequeñas (p. 302). Mientras no se conozca
+   el material real, sigue siendo el ejemplo del libro.
+6. **Robustez frente a la caja.**
+   - Desde 250 Hz, ninguna caja de 5 cm o más cambia el contraste más de 0,12 dB, ni el nivel antes de Xmax más de
+     0,44 dB (§5). En esa banda, los resultados no dependen de la caja.
+   - Por debajo de 250 Hz sí dependen, así que esas bandas se informan como intervalo entre las cajas evaluadas.
+
+**Profundidad que sale del criterio** (con forro; JSON `unidad`):
+
+| Profundidad | Q_TC, 89 mm | Rizado, 89 mm | ω_C/184, 89 mm | Q_TC, 77 mm | Rizado, 77 mm | ω_C/184, 77 mm |
+|---|---|---|---|---|---|---|
+| 5 cm | 1,25 | 2,7 dB | 5,9 | 1,35 | 3,2 dB | 6,5 |
+| 7,5 cm | 1,14 | 2,1 dB | 5,4 | 1,22 | 2,5 dB | 5,8 |
+| 10 cm | 1,08 | 1,7 dB | 5,1 | 1,15 | 2,1 dB | 5,4 |
+| 15 cm | 1,01 | 1,3 dB | 4,7 | 1,07 | 1,6 dB | 5,0 |
+| 20 cm | 0,98 | 1,1 dB | 4,5 | 1,02 | 1,4 dB | 4,7 |
+
+- **Con paredes de espesor nulo (89 mm)** el criterio se cumple desde 10 cm.
+- **Con paredes de 12 mm (77 mm interiores)**, 10 cm ya no basta (2,1 dB) y hacen falta unos 15 cm. El espesor de
+  pared cambia la recomendación, así que hay que fijarlo junto con la profundidad.
+
+**Qué puede cambiar la recomendación:**
+
+- **Q_TS.** El ajuste da 0,85 y la ficha del fabricante 0,65. Con 0,65, una alineación Butterworth sí sería posible
+  (Q_TC > Q_TS no lo impide) y la profundidad cambiaría. La forma del criterio se mantiene; el número depende de
+  Q_TS y V_AS, y solo una medición los fija.
+- **Dispersión entre unidades.** Con cajas individuales, cada unidad tiene su propio Q_TC. El banco con caja sortea
+  Re, Bl, Mms, Cms y Rms en cada unidad, así que los resultados de la matriz (§5) ya incluyen esa dispersión. La
+  tabla de esta sección usa la unidad nominal.
+
+## 8. Decisiones del autor
 
 1. **¿Cajas individuales o común?** Solo las individuales están modeladas. Con ellas, D1 se resuelve físicamente
    (c = 1) y el acoplamiento es despreciable.
@@ -141,7 +208,8 @@ excursión llega a Xmax. Se calcula por arreglo y se toma el p5.
    - (b) 20 cm o más, si importa reproducir lo publicado: con 20 cm el contraste cambia ≤ 0,24 dB;
    - (c) restringir la matriz a ≥ 250 Hz, donde ninguna caja de las evaluadas cambia el contraste más de 0,12 dB.
 
-   La elección depende del uso y del montaje, que no están definidos.
+   La elección depende del uso y del montaje, que no están definidos. El criterio del §7 acota la elección: con un
+   rizado de 2 dB como máximo, 10 cm (paredes finas) o unos 15 cm (paredes de 12 mm).
 3. **¿Qué forro?** Hace falta el material real (Rf y espesor) para pasar del ejemplo del libro a un dato.
 
 No se cambió el banco publicado: sigue siendo el de pantalla, porque la caja no está decidida.

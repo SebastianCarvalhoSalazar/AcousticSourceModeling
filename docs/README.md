@@ -8,7 +8,7 @@
 | [`datos.md`](datos.md) | Procedencia de mediciones, datasheets y salidas de referencia |
 | [`plan_datos_externos.md`](plan_datos_externos.md) | Plan y estado de las verificaciones con datos publicados de otros altavoces (catálogo de 2–4", V1–V4) |
 | [`plan_acoplamiento_mutuo.md`](plan_acoplamiento_mutuo.md) | Acoplamiento mutuo de radiación entre los altavoces del arreglo: literatura, estimación preliminar, prueba con variación entre unidades en el arreglo lineal y en la matriz 8 × 8, y plan opcional |
-| [`caja_cerrada.md`](caja_cerrada.md) | Caja cerrada detrás de cada unidad (Beranek y Mellow 2012, cap. 7): validación contra el libro, respuesta, excursión frente a Xmax y acoplamiento con una cara en la matriz 8 × 8; volumen sin decidir |
+| [`caja_cerrada.md`](caja_cerrada.md) | Caja cerrada detrás de cada unidad (Beranek y Mellow 2012, cap. 7): validación contra el libro, respuesta, excursión frente a Xmax y acoplamiento con una cara en la matriz 8 × 8; criterio de diseño propuesto (§7, sin mediciones); volumen sin decidir |
 | [`integracion.md`](integracion.md) | Contrato `.npz` con AcousticBeamforming (idéntico en ambos repositorios) |
 | [`referencias.md`](referencias.md) | Bibliografía con estado de verificación (idéntico en ambos repositorios) |
 | [`resultados/`](resultados/) | Salidas de los scripts de `experiments/` (JSON y figuras) |

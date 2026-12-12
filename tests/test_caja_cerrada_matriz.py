@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import re
 from pathlib import Path
 
@@ -140,3 +141,21 @@ def test_doc_cites_the_stored_numbers(stored):
     m = re.search(r"Pantalla, 2 caras \(referencia\) \| — \| — \| — \| (\d+,\d+) dB", text)
     ref_cpl = max(abs(r["cambio_acoplamiento"]["delta_AC_p50_dB"]) for r in filas if r["caras_acopladas"] == 2)
     assert m and m.group(1) == _f(ref_cpl, 2)
+
+
+def test_doc_design_criterion_table(stored):
+    """La tabla del criterio (§7) sale del JSON: Q_TC, rizado y ω_C/184 (ec. 7.56) con forro, 89 y 77 mm."""
+    text = DOC.read_text(encoding="utf-8")
+    unit = {(u["lado_m"], u["profundidad_m"]): u for u in stored["unidad"] if u["forro"]}
+    for prof in (0.05, 0.075, 0.10, 0.15, 0.20):
+        cells = []
+        for lado in (0.089, 0.077):
+            u = unit[(lado, prof)]
+            assert u["qtc"] < 2 * math.pi * u["fc_hz"] / 184  # ec. 7.56: no restringe en este barrido
+            cells += [_f(u["qtc"], 2), f"{_f(u['rizado_db'], 1)} dB", _f(2 * math.pi * u["fc_hz"] / 184, 1)]
+        row = f"| {_f(prof * 100, 1).removesuffix(',0')} cm | " + " | ".join(cells) + " |"
+        assert row in text, row
+    # El criterio (rizado ≤ 2 dB) se cumple desde 10 cm con 89 mm y desde 15 cm con 77 mm, como dice el texto.
+    first = {lado: min(p for (lz, p), u in unit.items() if lz == lado and u["rizado_db"] <= 2.0)
+             for lado in (0.089, 0.077)}
+    assert first == {0.089: 0.10, 0.077: 0.15}
