@@ -6,13 +6,19 @@ Estado: **plan propuesto, sin implementar en los bancos**. Están hechas:
   `tests/test_acoplamiento_preliminar.py`);
 - el escenario 1 de la §6 con variación entre unidades (`experiments/acoplamiento_variabilidad.py`,
   `resultados/acoplamiento_variabilidad.json`, `tests/test_acoplamiento_variabilidad.py`), resumido
-  en la §4f.
+  en la §4f;
+- el mismo escenario en la matriz 8 × 8 de AcousticBeamforming (`experiments/acoplamiento_matriz.py`,
+  `resultados/acoplamiento_matriz.json`, `tests/test_acoplamiento_matriz.py`), resumido en la §4g.
 
-**Conclusión del escenario 1** (simulación): con el criterio fijado antes de calcular, el
-acoplamiento mutuo es despreciable para todos los filtros del arreglo lineal de 16 unidades. Las
-fases 1–4 no hacen falta para ese diseño; quedan como trabajo opcional. **La matriz 8 × 8 de
-AcousticBeamforming (64 unidades, más vecinas a la misma distancia) no se evaluó**: allí el
-acoplamiento sigue siendo un supuesto del modelo, no un resultado.
+**Conclusión del escenario 1** (simulación), con el criterio fijado antes de calcular:
+- **Arreglo lineal de 16 unidades:** el acoplamiento mutuo es despreciable para todos sus filtros.
+- **Matriz 8 × 8:** es despreciable para todos sus filtros publicados (la trayectoria a 1 kHz y los
+  casos del video a 250, 1000 y 3150 Hz). Con el diseño robusto recalculado en todas las bandas, es
+  despreciable con una cara acoplada, pero **no con dos caras a 125 Hz** (§4g). Esa banda no tiene
+  filtros publicados para la matriz.
+
+Las fases 1–4 no hacen falta para los diseños publicados; quedan como trabajo opcional. Harían falta
+si la matriz se usara por debajo de unos 200 Hz y el montaje acoplara las dos caras (decisión D1).
 Los números de la fase 0 son **estimaciones de un modelo**, no resultados experimentales. Ningún
 arreglo se ha construido ni medido.
 
@@ -185,6 +191,47 @@ Lectura: el acoplamiento pesa en la pseudoinversa del arreglo nominal (§4d), pe
 se usan ya son robustos a errores de modelo mayores. Además, el acoplamiento cambia la velocidad de
 los diafragmas mucho menos que la variación entre unidades (≤ 3,8 % frente a σ_Bl = 30,6 %).
 
+**g) Escenario 1 en la matriz 8 × 8 de AcousticBeamforming.** Mismo procedimiento, criterio y
+supuestos que la §4f, con las 64 unidades del banco `pc68_sigma_bl_306_n64.npz` a 89 mm. En la matriz
+cada unidad interior tiene cuatro vecinas a 89 mm y otras cuatro a 126 mm. La matriz de impedancias
+mutuas acopla las 2016 parejas (33 distancias distintas) con la integral de Rayleigh. Métricas de
+`AcousticBeamforming/experiments/matriz_direccion.py`: contraste en 6000 direcciones a 3 m (brillante
+≤ 5° de la dirección pedida, oscura ≥ 10°) y excursión máxima por unidad.
+
+Comprobaciones:
+- Sin acoplamiento, la evaluación reproduce el contraste publicado de los 1080 instantes de la
+  trayectoria (diferencia < 10⁻¹⁴ dB) y el de los casos del video. Las unidades reconstruidas
+  reproducen la U del banco con error relativo 0.
+- La matriz de impedancias de las 64 unidades es recíproca y pasiva (Re Z semidefinida positiva). La
+  potencia que radia coincide con la integral de |p|² sobre el hemisferio calculada con
+  `baffled_piston` de AcousticBeamforming, que es un cálculo independiente (relación 1,0000 a 125 Hz y
+  1 kHz). La cuadratura está convergida (< 10⁻¹³).
+
+| Filtros | Máx. \|Δ mediana del contraste\| (1 cara / 2 caras) | Máx. \|Δ excursión p95\| (2 caras) | ¿Despreciable? |
+|---|---|---|---|
+| Trayectoria publicada: 1080 diseños robustos a 1 kHz | 0,016 / 0,024 dB | 1,4 % | Sí |
+| Casos publicados del video: en fase, retardo y suma, robusto a 250, 1000 y 3150 Hz | 0,011 / 0,021 dB (robusto a 250 Hz) | 0,8 % | Sí |
+| PM sin robustez a 1 kHz (caso del video) | 0,07 / 0,15 dB | 0,5 % | Sí, porque la variación entre unidades ya lo había destruido (contraste p50 −0,4 dB) |
+| PM robusto recalculado en las 16 bandas, al frente y hacia 40° | 0,19 / 0,90 dB (al frente, 125 Hz) | 1,4 % | Con una cara, sí. Con dos caras, no |
+
+Detalle del diseño robusto recalculado, al frente:
+- A 125 Hz, con dos caras acopladas, la mediana del contraste baja −0,90 dB (de 6,6 dB) y no es
+  despreciable con el criterio fijado. Por arreglo, el cambio llega a 3,4 dB. La excursión casi no
+  cambia (+0,2 %).
+- A 160 Hz baja −0,42 dB, cerca del umbral. Desde 200 Hz, el cambio es de 0,16 dB o menos.
+- Hacia 40° el cambio es menor: 0,08 dB como máximo.
+- Con una cara acoplada, la peor banda es también 125 Hz al frente: −0,19 dB.
+
+Lectura:
+- En la matriz el acoplamiento colectivo pesa más que en el arreglo lineal. En la unidad central, la
+  suma de los módulos de las impedancias mutuas es unas 4 veces su autoimpedancia de radiación
+  (entre 125 Hz y 1 kHz).
+- Su efecto se concentra cerca de la resonancia (fs ≈ 115 Hz), donde la impedancia mecánica es mínima,
+  igual que en la §4e.
+- Para los filtros publicados de la matriz, todos a 250 Hz o más, sigue siendo despreciable.
+- Usar la matriz por debajo de unos 200 Hz exigiría decidir D1 y, si el montaje acopla las dos caras,
+  modelar el acoplamiento (fases 1–4).
+
 ## 5. Plan de implementación
 
 Cada fase termina con pruebas que demuestran lo que afirma. Nada se integra en los bancos
@@ -289,3 +336,4 @@ añadiría un selector con o sin acoplamiento solo después de la fase 4.
   - pantalla finita;
   - caja trasera.
 - La aproximación de la §3 se contrastó con Beranek y Mellow §13.18, no con el artículo original de Pritchard.
+- La matriz 8 × 8 se evaluó con el mismo modelo (§4g), que tampoco se ha contrastado con mediciones.
