@@ -37,6 +37,16 @@ Cadena ABCD: Z_e → girador Bl → Z_m → transformador Sd → (tubo) → carg
 - **Fuente simple**: p = jωρ0 Q e^{−jkr}/(Ω r), con Ω = 4π en campo libre y 2π en semiespacio (`simple_source_pressure`). Es exacta para una fuente puntual a cualquier r. Para una boca o un pistón solo vale con ka ≪ 1.
   - Prueba: Ω = 2π coincide con la fórmula de pistón en pantalla del script del tubo de 2020.
 
+## 3b. Caja cerrada (`physics/enclosure.py`)
+
+Beranek & Mellow, cap. 7, §7.6. Detalle, validación y resultados en [`caja_cerrada.md`](caja_cerrada.md).
+
+- **Impedancia de la caja**: expansión modal de la ec. 7.12–7.13 para una caja rectangular rígida con un pistón cuadrado equivalente (lado √S_D). Pared trasera rígida (ec. 7.15) o con capa absorbente, Zs = Rf·d/3 + P0/(jωd) (ec. 7.14). Entra en `LoudspeakerSystem` como `rear`.
+- **Baja frecuencia**: C_AA = V_A/(γP0), C_AM = V_M/P0, R_AM = Rf·d/(3S_M), M_AB = Bρ0/(πa) con B de la ec. 7.19 (ec. 7.4–7.7). Se usa solo si λ > 8 × la mayor dimensión.
+- **Alineación**: f_C, Q_EC, Q_MC y Q_TC (ec. 7.41–7.48); `equivalent_alignment` las obtiene de las impedancias completas.
+- **Validez**: paredes rígidas, pistón rígido, sin fugas. La capa es muy porosa y ocupa ≤ 20 % del volumen.
+- **Pruebas**: Tabla 7.2 completa, Fig. 7.12, Fig. 7.9 y ec. 7.7, 7.19, 7.28, 7.49–7.50 y 7.64.
+
 ## 4. Directividad (`physics/directivity.py`)
 
 - **Patrón**: D(θ) = 2J1(ka sinθ)/(ka sinθ).

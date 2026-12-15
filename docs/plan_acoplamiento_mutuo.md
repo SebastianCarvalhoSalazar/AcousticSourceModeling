@@ -19,6 +19,9 @@ Estado: **plan propuesto, sin implementar en los bancos**. Están hechas:
 
 Las fases 1–4 no hacen falta para los diseños publicados; quedan como trabajo opcional. Harían falta
 si la matriz se usara por debajo de unos 200 Hz y el montaje acoplara las dos caras (decisión D1).
+Con una caja cerrada por unidad la cara trasera no radia y el acoplamiento que queda, el de la
+delantera, es despreciable también con el diseño recalculado y la caja modelada (≤ 0,25 dB;
+[`caja_cerrada.md`](caja_cerrada.md) §5).
 Los números de la fase 0 son **estimaciones de un modelo**, no resultados experimentales. Ningún
 arreglo se ha construido ni medido.
 
@@ -316,6 +319,11 @@ añadiría un selector con o sin acoplamiento solo después de la fase 4.
   - Alternativas: (a) c = 2, coherente con el banco actual; (b) c = 1 y la trasera sin acoplar;
     (c) presentar las dos como intervalo, igual que se hizo con σ_Bl. **Recomendación: (c)** hasta
     que exista un montaje; la medición de la fase 5 podría decidirlo.
+  - **Evaluado con una caja cerrada por unidad** ([`caja_cerrada.md`](caja_cerrada.md)): la caja
+    hace físico el caso c = 1. Con cajas de 5, 10 y 20 cm de fondo (89 × 89 mm, con forro) y el
+    diseño robusto recalculado con el banco con caja, el acoplamiento delantero cambia la mediana del
+    contraste ≤ 0,25 dB y la excursión p95 ≤ 0,67 %: despreciable con el criterio de la §6. La caja
+    común no se modeló. Sigue siendo decisión del autor qué montaje tendrá la matriz.
 - **D2. ¿Modelo exacto o aproximado?**
   - Recomendación: la integral de Rayleigh como modelo, por la §4b.
   - La aproximación de campo lejano queda solo como prueba de límite.
@@ -334,6 +342,6 @@ añadiría un selector con o sin acoplamiento solo después de la fase 4.
 - No se modelan:
   - modos del cono por encima de la zona de pistón;
   - pantalla finita;
-  - caja trasera.
+  - caja trasera común (la caja individual sí: [`caja_cerrada.md`](caja_cerrada.md)).
 - La aproximación de la §3 se contrastó con Beranek y Mellow §13.18, no con el artículo original de Pritchard.
 - La matriz 8 × 8 se evaluó con el mismo modelo (§4g), que tampoco se ha contrastado con mediciones.
