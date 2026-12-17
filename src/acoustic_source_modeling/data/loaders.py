@@ -16,6 +16,11 @@ múltiples micrófonos; ``p_mouth`` es la presión dentro del tubo, 30 mm antes 
 (micrófono de 1/4"), y ``p_farfield`` la presión axial a 0,5 m en cámara anecoica (1/2").
 Que ``p_mouth`` y ``p_farfield`` sean autoespectros |p|² lo dice el comentario del script de
 2020; su calibración absoluta no está documentada.
+
+Los lectores de formato (``load_rew_impedance``, ``parse_zma``, ``load_zma``) sirven para cualquier
+archivo. Las funciones de las mediciones de la tesis (``pc68_*``, ``tube_103``) leen
+``legacy/validacion_ver10_2020`` de un clon del repositorio: esos datos no van en el paquete
+instalado. Aceptan ``root`` para indicar esa carpeta; por defecto usan la del repositorio.
 """
 
 from __future__ import annotations
@@ -29,6 +34,18 @@ from scipy.io import loadmat
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LEGACY_MEASUREMENTS = REPO_ROOT / "legacy" / "validacion_ver10_2020"
+
+
+def _mediciones(root: str | Path | None) -> Path:
+    """Carpeta de las mediciones de la tesis, con un error claro si no está disponible."""
+    carpeta = LEGACY_MEASUREMENTS if root is None else Path(root)
+    if not carpeta.is_dir():
+        raise FileNotFoundError(
+            f"no se encuentran las mediciones de la tesis en {carpeta}. No vienen en el paquete "
+            "instalado: clone https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling y "
+            "pase root=<clon>/legacy/validacion_ver10_2020, o instale el clon en modo editable."
+        )
+    return carpeta
 
 
 @dataclass(frozen=True)
@@ -81,17 +98,17 @@ def load_zma(path: str | Path) -> ImpedanceMeasurement:
     return parse_zma(path.read_text(encoding="latin-1"), path.name)
 
 
-def pc68_dayton_zma() -> ImpedanceMeasurement:
+def pc68_dayton_zma(root: str | Path | None = None) -> ImpedanceMeasurement:
     """Impedancia del PC68-4 medida por Dayton Audio (DATS, aire libre, 0,280 Vrms)."""
-    return load_zma(LEGACY_MEASUREMENTS / "PC68-4_dats.txt")
+    return load_zma(_mediciones(root) / "PC68-4_dats.txt")
 
 
-def pc68_free_air() -> ImpedanceMeasurement:
-    return load_rew_impedance(LEGACY_MEASUREMENTS / "ZE_Aire_Libre_5gr.txt")
+def pc68_free_air(root: str | Path | None = None) -> ImpedanceMeasurement:
+    return load_rew_impedance(_mediciones(root) / "ZE_Aire_Libre_5gr.txt")
 
 
-def pc68_tube_206() -> ImpedanceMeasurement:
-    return load_rew_impedance(LEGACY_MEASUREMENTS / "ZE_Tubo_20.6CM.txt")
+def pc68_tube_206(root: str | Path | None = None) -> ImpedanceMeasurement:
+    return load_rew_impedance(_mediciones(root) / "ZE_Tubo_20.6CM.txt")
 
 
 @dataclass(frozen=True)
@@ -108,9 +125,10 @@ class TubeMeasurement:
     p_far: NDArray[np.float64]
 
 
-def tube_103() -> TubeMeasurement:
-    src = loadmat(LEGACY_MEASUREMENTS / "source_data.mat")
-    meas = loadmat(LEGACY_MEASUREMENTS / "measured_data.mat")
+def tube_103(root: str | Path | None = None) -> TubeMeasurement:
+    carpeta = _mediciones(root)
+    src = loadmat(carpeta / "source_data.mat")
+    meas = loadmat(carpeta / "measured_data.mat")
     ps, zs = src["Ps"].ravel(), src["Zs"].ravel()
     pm, pf = meas["p_mouth"].ravel(), meas["p_farfield"].ravel()
     if not (ps.shape == zs.shape == pm.shape == pf.shape == (3200,)):

@@ -46,7 +46,7 @@ The original MATLAB code (2019–2020), measurement data and an independent vali
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q                       # 81 tests, about 10 s
+python -m pytest -q                       # 154 tests, about 1.5 min
 python experiments/validacion_pc68.py     # regenerates docs/resultados/
 python experiments/validacion_tubo_103.py # 1.03 m tube validation
 ```
@@ -60,6 +60,12 @@ ts = TSParameters(re=3.4, bl=1.93, mms=1.43e-3, cms=907.7e-6, rms=0.4282, sd=15.
 r = LoudspeakerSystem(ts, IdealInductor(ts.le), AirProperties.from_temperature(20)).solve([1000.0])
 print(r.spl_axis())   # ≈ 84.4 dB at 2.83 V / 1 m (datasheet: 83.9 ± 1 dB)
 ```
+
+The thesis measurements in `legacy/validacion_ver10_2020/` are part of this repository, not of the package.
+The format readers (`load_rew_impedance`, `load_zma`, `parse_zma` in `acoustic_source_modeling.data.loaders`)
+work on any file. The thesis loaders (`pc68_free_air`, `pc68_tube_206`, `pc68_dayton_zma`, `tube_103`) read that
+folder from a clone: installed in editable mode they find it on their own; otherwise pass
+`root=<clone>/legacy/validacion_ver10_2020`, or they raise `FileNotFoundError` saying so.
 
 ## Results
 
