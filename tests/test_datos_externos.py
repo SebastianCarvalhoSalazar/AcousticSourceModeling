@@ -107,7 +107,8 @@ V2 = ROOT / "docs" / "resultados" / "ajuste_impedancias.json"
 def test_zma_parser():
     import sys
     sys.path.insert(0, str(ROOT / "src"))
-    from acoustic_source_modeling.data.loaders import parse_zma, pc68_dayton_zma
+    from acoustic_source_modeling.data.loaders import parse_zma
+    from datos_tesis import pc68_dayton_zma
 
     m = pc68_dayton_zma()
     assert len(m.f) == 344 and m.f[0] == 1.029 and m.f[-1] == 20642.546

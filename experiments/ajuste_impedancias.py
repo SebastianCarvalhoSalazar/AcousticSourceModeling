@@ -34,8 +34,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from acoustic_source_modeling.data.loaders import (  # noqa: E402
     ImpedanceMeasurement,
     parse_zma,
-    pc68_dayton_zma,
 )
+from datos_tesis import pc68_dayton_zma  # noqa: E402
 from acoustic_source_modeling.models.transducer import (  # noqa: E402
     IdealInductor,
     TSParameters,

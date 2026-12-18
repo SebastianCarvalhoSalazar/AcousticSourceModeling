@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from acoustic_source_modeling.data.loaders import pc68_free_air
+from datos_tesis import pc68_free_air
 from acoustic_source_modeling.models.source import LoudspeakerSystem
 from acoustic_source_modeling.models.transducer import TSParameters
 from acoustic_source_modeling.physics.air import AirProperties

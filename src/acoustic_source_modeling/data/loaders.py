@@ -1,21 +1,20 @@
-"""Cargadores de mediciones.
+"""Lectores de archivos de medición. Cada función recibe la ruta del archivo; no hay carpetas por defecto.
 
-Formato REW exportado (``legacy/validacion_ver10_2020/ZE_*.txt``): tres columnas
-frecuencia [Hz], |Z| [Ω], fase [°], separadas por espacios, sin encabezado.
+Formatos:
 
-Formato ZMA (paquetes de datos de Dayton Audio, exportados por DATS): las mismas tres columnas,
-separadas por tabuladores, con fin de línea CRLF y líneas de comentario que empiezan por ``*``.
-``legacy/validacion_ver10_2020/PC68-4_dats.txt`` es un ZMA (idéntico a ``ZMA/PC68-4.zma`` del
-paquete oficial; ver ``docs/datos.md``).
+- **REW, texto de impedancia** (``load_rew_impedance``): tres columnas separadas por espacios,
+  frecuencia [Hz], |Z| [Ω] y fase [°], sin encabezado. Es lo que exporta REW como texto de impedancia.
+- **ZMA** (``load_zma``, ``parse_zma``): las mismas tres columnas, separadas por espacios o tabuladores;
+  se ignoran las líneas vacías y las de comentario que empiezan por ``*``. Es el formato de DATS y de
+  los paquetes de datos de fabricantes como Dayton Audio. Se lee en latin-1.
+- **Medición en tubo, MATLAB** (``load_tube_measurement``): dos archivos ``.mat`` (versión 5, legibles con
+  ``scipy.io.loadmat``). El de la fuente tiene ``Ps`` (fuerza de la fuente) y ``Zs`` (impedancia acústica
+  de la fuente), complejos; el de la medición, ``p_mouth`` y ``p_farfield``, autoespectros |p|² no
+  negativos. Todos con el mismo número de puntos. Los archivos no guardan la frecuencia: se pasa la
+  primera y el paso.
 
-Tubo de 1,03 m (``source_data.mat``, ``measured_data.mat``, MATLAB 5.0, 17-oct-2019): vectores
-1×3200 en f = 1..3200 Hz, resolución 1 Hz. Según el enunciado del curso ("Proyecto Final - V2"):
-``Ps`` (fuerza de la fuente) y ``Zs`` (impedancia acústica de la fuente) caracterizan un driver
-de compresión SAMMI NSU-50N, medidos en tubo de impedancia por función de transferencia con
-múltiples micrófonos; ``p_mouth`` es la presión dentro del tubo, 30 mm antes de la boca
-(micrófono de 1/4"), y ``p_farfield`` la presión axial a 0,5 m en cámara anecoica (1/2").
-Que ``p_mouth`` y ``p_farfield`` sean autoespectros |p|² lo dice el comentario del script de
-2020; su calibración absoluta no está documentada.
+Las mediciones de la tesis (``legacy/validacion_ver10_2020`` del repositorio, descritas en ``docs/datos.md``)
+no forman parte del paquete; ``experiments/datos_tesis.py`` las lee con estas funciones.
 """
 
 from __future__ import annotations
@@ -26,9 +25,6 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 from scipy.io import loadmat
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-LEGACY_MEASUREMENTS = REPO_ROOT / "legacy" / "validacion_ver10_2020"
 
 
 @dataclass(frozen=True)
@@ -81,24 +77,12 @@ def load_zma(path: str | Path) -> ImpedanceMeasurement:
     return parse_zma(path.read_text(encoding="latin-1"), path.name)
 
 
-def pc68_dayton_zma() -> ImpedanceMeasurement:
-    """Impedancia del PC68-4 medida por Dayton Audio (DATS, aire libre, 0,280 Vrms)."""
-    return load_zma(LEGACY_MEASUREMENTS / "PC68-4_dats.txt")
-
-
-def pc68_free_air() -> ImpedanceMeasurement:
-    return load_rew_impedance(LEGACY_MEASUREMENTS / "ZE_Aire_Libre_5gr.txt")
-
-
-def pc68_tube_206() -> ImpedanceMeasurement:
-    return load_rew_impedance(LEGACY_MEASUREMENTS / "ZE_Tubo_20.6CM.txt")
-
-
 @dataclass(frozen=True)
 class TubeMeasurement:
     """Fuente de Thévenin (ps, zs) y presiones medidas |p| (raíz del autoespectro).
 
-    ``p_mouth``: micrófono interior, 30 mm antes de la boca (no en el plano de la boca).
+    ``p_mouth``: micrófono cerca de la boca del tubo; ``p_far``: campo lejano. Dónde estaba cada
+    micrófono depende de la medición (para la de la tesis, ``docs/datos.md``).
     """
 
     f: NDArray[np.float64]
@@ -108,14 +92,26 @@ class TubeMeasurement:
     p_far: NDArray[np.float64]
 
 
-def tube_103() -> TubeMeasurement:
-    src = loadmat(LEGACY_MEASUREMENTS / "source_data.mat")
-    meas = loadmat(LEGACY_MEASUREMENTS / "measured_data.mat")
+def load_tube_measurement(source_path: str | Path, measured_path: str | Path,
+                          f0: float = 1.0, df: float = 1.0) -> TubeMeasurement:
+    """Lee una medición en tubo de dos archivos MATLAB (formato descrito arriba).
+
+    ``f0`` y ``df`` [Hz] dan la rejilla de frecuencias f = f0 + k·df, k = 0..N-1, que los ``.mat`` no guardan.
+    Devuelve |p| como la raíz de los autoespectros.
+    """
+    if f0 <= 0 or df <= 0:
+        raise ValueError("f0 y df deben ser positivos")
+    src, meas = loadmat(Path(source_path)), loadmat(Path(measured_path))
+    faltan = [f"{Path(source_path).name}:{k}" for k in ("Ps", "Zs") if k not in src]
+    faltan += [f"{Path(measured_path).name}:{k}" for k in ("p_mouth", "p_farfield") if k not in meas]
+    if faltan:
+        raise ValueError(f"faltan variables: {', '.join(faltan)}")
     ps, zs = src["Ps"].ravel(), src["Zs"].ravel()
     pm, pf = meas["p_mouth"].ravel(), meas["p_farfield"].ravel()
-    if not (ps.shape == zs.shape == pm.shape == pf.shape == (3200,)):
-        raise ValueError("se esperaban vectores de 3200 puntos")
-    if np.any(pm < 0) or np.any(pf < 0):
-        raise ValueError("un autoespectro no puede ser negativo")
-    return TubeMeasurement(np.arange(1.0, 3201.0), ps.astype(complex), zs.astype(complex),
+    if ps.size == 0 or not (ps.shape == zs.shape == pm.shape == pf.shape):
+        raise ValueError(f"Ps, Zs, p_mouth y p_farfield deben tener el mismo número de puntos "
+                         f"({ps.size}, {zs.size}, {pm.size}, {pf.size})")
+    if np.iscomplexobj(pm) or np.iscomplexobj(pf) or np.any(pm < 0) or np.any(pf < 0):
+        raise ValueError("p_mouth y p_farfield deben ser autoespectros reales no negativos")
+    return TubeMeasurement(f0 + df * np.arange(ps.size), ps.astype(complex), zs.astype(complex),
                            np.sqrt(pm), np.sqrt(pf))

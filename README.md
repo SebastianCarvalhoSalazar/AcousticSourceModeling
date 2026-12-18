@@ -46,7 +46,7 @@ The original MATLAB code (2019–2020), measurement data and an independent vali
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q                       # 81 tests, about 10 s
+python -m pytest -q                       # 153 tests, about 2 min
 python experiments/validacion_pc68.py     # regenerates docs/resultados/
 python experiments/validacion_tubo_103.py # 1.03 m tube validation
 ```
@@ -60,6 +60,17 @@ ts = TSParameters(re=3.4, bl=1.93, mms=1.43e-3, cms=907.7e-6, rms=0.4282, sd=15.
 r = LoudspeakerSystem(ts, IdealInductor(ts.le), AirProperties.from_temperature(20)).solve([1000.0])
 print(r.spl_axis())   # ≈ 84.4 dB at 2.83 V / 1 m (datasheet: 83.9 ± 1 dB)
 ```
+
+`acoustic_source_modeling.data.loaders` reads measurement files from the path you give; it has no default folders:
+
+| Function | Format |
+|---|---|
+| `load_rew_impedance(path)` | REW impedance text export: frequency [Hz], \|Z\| [Ω], phase [°], whitespace-separated, no header |
+| `load_zma(path)`, `parse_zma(text, source)` | ZMA (DATS, manufacturer data packages): the same three columns, `*` comment lines ignored, latin-1 |
+| `load_tube_measurement(source_mat, measured_mat, f0, df)` | Tube measurement in two MATLAB v5 `.mat` files: `Ps`, `Zs` (Thévenin source) and `p_mouth`, `p_farfield` (autospectra \|p\|²); the files store no frequency, so give the first one and the step |
+
+The thesis measurements in `legacy/validacion_ver10_2020/` belong to this repository, not to the package;
+`experiments/datos_tesis.py` reads them with these functions for the experiments and tests (provenance in `docs/datos.md`).
 
 ## Results
 

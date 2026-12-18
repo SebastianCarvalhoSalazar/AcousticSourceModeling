@@ -1,16 +1,32 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "acoustic-source-modeling"
-version = "0.1.0"
+version = "0.2.0"
 description = "Modelo electroacústico de altavoces a partir de parámetros Thiele–Small, con validación contra mediciones"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Sebastian Carvalho Salazar" }]
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+keywords = ["acoustics", "electroacoustics", "loudspeaker", "Thiele-Small", "transmission line", "Monte Carlo"]
+
+[project.urls]
+Repository = "https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling"
+Issues = "https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling/issues"
+Thesis = "https://doi.org/10.13140/RG.2.2.25151.74407"
 
 [project.scripts]
 asm-bank = "acoustic_source_modeling.simulation.bank_builder:main"

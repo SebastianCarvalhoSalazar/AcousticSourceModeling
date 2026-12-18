@@ -18,7 +18,7 @@ from scipy.optimize import least_squares
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acoustic_source_modeling.data.loaders import pc68_free_air, pc68_tube_206  # noqa: E402
+from datos_tesis import pc68_free_air, pc68_tube_206  # noqa: E402
 from acoustic_source_modeling.models.source import LoudspeakerSystem, legacy_system  # noqa: E402
 from acoustic_source_modeling.models.transducer import IdealInductor, TSParameters  # noqa: E402
 from acoustic_source_modeling.models.waveguide import ZwikkerKostenTube, plane_wave_cutoff  # noqa: E402
