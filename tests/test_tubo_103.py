@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from acoustic_source_modeling.data.loaders import tube_103
+from datos_tesis import tube_103
 from acoustic_source_modeling.models.thevenin import AcousticTheveninSource
 from acoustic_source_modeling.models.twoport import identity
 from acoustic_source_modeling.models.waveguide import LegacyViscousTube, LosslessTube

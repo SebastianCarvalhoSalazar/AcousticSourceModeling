@@ -27,7 +27,7 @@ from scipy.signal import find_peaks
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acoustic_source_modeling.data.loaders import tube_103  # noqa: E402
+from datos_tesis import tube_103  # noqa: E402
 from acoustic_source_modeling.models.thevenin import AcousticTheveninSource  # noqa: E402
 from acoustic_source_modeling.models.waveguide import (LegacyViscousTube, LosslessTube,  # noqa: E402
                                                        ZwikkerKostenTube, plane_wave_cutoff)

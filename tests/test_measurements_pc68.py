@@ -11,7 +11,7 @@ import warnings
 import numpy as np
 import pytest
 
-from acoustic_source_modeling.data.loaders import pc68_free_air, pc68_tube_206
+from datos_tesis import pc68_free_air, pc68_tube_206
 from acoustic_source_modeling.models.transducer import IdealInductor, TSParameters
 from acoustic_source_modeling.validation.fitting import fit_free_air, free_air_impedance
 from acoustic_source_modeling.validation.metrics import band_mask, peak_frequency, rms_magnitude_error
