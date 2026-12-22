@@ -11,6 +11,7 @@
 | [`caja_cerrada.md`](caja_cerrada.md) | Caja cerrada detrás de cada unidad (Beranek y Mellow 2012, cap. 7): validación contra el libro, respuesta, excursión frente a Xmax y acoplamiento con una cara en la matriz 8 × 8; criterio de diseño propuesto (§7, sin mediciones); volumen sin decidir |
 | [`integracion.md`](integracion.md) | Contrato `.npz` con AcousticBeamforming (idéntico en ambos repositorios) |
 | [`referencias.md`](referencias.md) | Bibliografía con estado de verificación (idéntico en ambos repositorios) |
+| [`publicacion.md`](publicacion.md) | Publicación en PyPI con Trusted Publishing: configuración única y pasos de cada versión |
 | [`resultados/`](resultados/) | Salidas de los scripts de `experiments/` (JSON y figuras) |
 | [`../legacy/validacion_2026/VALIDACION.md`](../legacy/validacion_2026/VALIDACION.md) | Validación del código MATLAB original en Octave |
 
